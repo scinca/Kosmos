@@ -1,0 +1,11 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/webapi"
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - webapi
+    commit-message:
+        prefix: "Dependencies"
