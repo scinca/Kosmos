@@ -5,8 +5,6 @@ import { Title } from '@mantine/core';
 function Home() {
 
   return (
-    <>
       <Title order={2}>Home </Title>
-    </>
   )
 }

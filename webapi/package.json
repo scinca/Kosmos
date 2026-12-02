@@ -11,7 +11,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "biome format",
-    "lint": "biome lint",
+    "lint": "biome lint src",
     "check": "biome check",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
