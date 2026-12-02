@@ -13,3 +13,17 @@ updates:
       pnpm:
         patterns:
           - '*'
+
+  - package-ecosystem: gomod
+    directory: "/agent"
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - daemon
+    commit-message:
+     prefix: "Dependencies"
+    groups:
+      golang:
+        patterns:
+          - "*"
