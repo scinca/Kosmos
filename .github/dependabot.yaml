@@ -9,3 +9,7 @@ updates:
       - webapi
     commit-message:
         prefix: "Dependencies"
+    groups:
+      pnpm:
+        patterns:
+          - '*'
