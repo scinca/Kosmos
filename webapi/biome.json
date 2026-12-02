@@ -1,22 +1,19 @@
 {
-	"root": false,
+	"root": true,
 	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
 	"vcs": {
-		"enabled": false,
+		"enabled": true,
 		"clientKind": "git",
 		"useIgnoreFile": true
 	},
 	"files": {
 		"ignoreUnknown": false,
 		"includes": [
-		  "src/**",
+			"src/**",
 			"index.html",
 			"vite.config.ts",
 			"!src/routeTree.gen.ts",
-			"!src/styles.css",
-			"!.output/**",
-			"!.nitro/**",
-			"!dist/**"
+			"!src/styles.css"
 		]
 	},
 	"formatter": {
