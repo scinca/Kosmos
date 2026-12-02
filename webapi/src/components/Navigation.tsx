@@ -1,7 +1,13 @@
-import { useState } from "react";
-import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
-import { NavLink, Stack, ActionIcon, Tooltip } from "@mantine/core";
-import { HouseIcon, GearSixIcon, ListIcon, type Icon } from "@phosphor-icons/react";
+import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
+import { ActionIcon, Box, Divider, Group, NavLink, Stack, Title, Tooltip } from "@mantine/core";
+import {
+  GearSixIcon,
+  HouseIcon,
+  ListIcon,
+  SignOutIcon,
+  UserSwitchIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 
 interface NavItem {
   icon: Icon;
@@ -16,34 +22,80 @@ export interface NavigationProps {
 
 const navLinks: NavItem[] = [
   { icon: HouseIcon, label: "Home", to: "/" },
-  { icon: GearSixIcon, label: "Settings", to: "/settings"}
+  { icon: GearSixIcon, label: "Settings", to: "/settings" },
 ];
 
-export default function Navigation({open, onToggle}: NavigationProps) {
-  const pathname = useLocation({ select: (location) => location.pathname });
+const footerActions = [
+  { icon: UserSwitchIcon, label: "Change account", onClick: () => {} },
+  { icon: SignOutIcon, label: "Logout", onClick: () => {} },
+];
+
+export default function Navigation({ open, onToggle }: NavigationProps) {
+  const matchRoute = useMatchRoute();
 
   return (
-    <Stack gap="xs" w={open ? 220 : 60} p="xs">
-      <ActionIcon
-        variant="subtle"
-        size="lg"
-        onClick={onToggle}
-        aria-label="Toggle navigation"
-      >
-        <ListIcon size={20} />
-      </ActionIcon>
+    <Stack component="nav" h="100%" justify="space-between" p="xs" style={{ overflow: "hidden" }}>
+      <Box>
+        <Group justify="space-between" wrap="nowrap" mih={44} pb="xs" mb="md">
+          {open && <Title order={3}>Dashboard</Title>}
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            h={44}
+            w={49}
+            onClick={onToggle}
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+          >
+            <ListIcon size={25} />
+          </ActionIcon>
+        </Group>
 
-      {navLinks.map(({ icon: IconComponent, label, to }) => (
-        <Tooltip key={to} label={label} position="right" disabled={open}>
-          <NavLink
-            label={open ? label : undefined}
-            aria-label={label}
-            leftSection={<IconComponent size={20} />}
-            active={pathname === to}
-            renderRoot={(props) => <Link {...props} to={to} />}
-          />
-        </Tooltip>
-      ))}
+        <Divider mb="xs" />
+
+        <Stack gap={4}>
+          {navLinks.map(({ icon: IconComponent, label, to }) => {
+            const isActive = Boolean(matchRoute({ to, fuzzy: to !== "/" }));
+
+            return (
+              <Tooltip key={label} label={label} position="right" disabled={open}>
+                <NavLink
+                  component={Link}
+                  to={to}
+                  active={isActive}
+                  label={open ? label : undefined}
+                  leftSection={<IconComponent size={25} style={{ flexShrink: 0 }} />}
+                  mih={44}
+                  px={12}
+                  aria-label={label}
+                  bdrs="sm"
+                />
+              </Tooltip>
+            );
+          })}
+        </Stack>
+      </Box>
+
+      <Box>
+        <Divider mb="xs" />
+        <Stack gap={4}>
+          {footerActions.map(({ icon: IconComponent, label, onClick }) => (
+            <Tooltip key={label} label={label} position="right" disabled={open}>
+              <NavLink
+                component="button"
+                type="button"
+                onClick={onClick}
+                label={open ? label : undefined}
+                leftSection={<IconComponent size={25} style={{ flexShrink: 0 }} />}
+                mih={44}
+                px={12}
+                aria-label={label}
+                bdrs="sm"
+              />
+            </Tooltip>
+          ))}
+        </Stack>
+      </Box>
     </Stack>
   );
 }
