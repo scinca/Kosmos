@@ -13,6 +13,7 @@ __unconfig*
 todos.json
 
 # Binaries for programs and plugins
+bin/
 *.exe
 *.exe~
 *.dll
