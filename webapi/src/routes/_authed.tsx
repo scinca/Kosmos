@@ -1,5 +1,5 @@
-import Dashboard from "#/components/Dashboard";
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import Dashboard from "#/components/Dashboard";
 
 export const Route = createFileRoute("/_authed")({
 	beforeLoad: async ({ location }) => {

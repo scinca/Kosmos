@@ -1,4 +1,3 @@
-import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
 import {
 	ActionIcon,
 	Box,
@@ -12,11 +11,12 @@ import {
 import {
 	GearSixIcon,
 	HouseIcon,
+	type Icon,
 	ListIcon,
 	SignOutIcon,
 	UserSwitchIcon,
-	type Icon,
 } from "@phosphor-icons/react";
+import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
 
 interface NavItem {
 	icon: Icon;
