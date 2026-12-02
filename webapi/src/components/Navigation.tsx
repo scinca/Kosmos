@@ -23,7 +23,7 @@ export default function Navigation({open, onToggle}: NavigationProps) {
   const pathname = useLocation({ select: (location) => location.pathname });
 
   return (
-    <Stack gap="xs" w={open ? 220 : 52} p="xs">
+    <Stack gap="xs" w={open ? 220 : 60} p="xs">
       <ActionIcon
         variant="subtle"
         size="lg"
