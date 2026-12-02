@@ -1,0 +1,16 @@
+# Local dependencies & build artifacts
+node_modules
+.output
+dist
+.tanstack
+
+# VCS & local tooling
+.git
+.vscode
+.idea
+.DS_Store
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
