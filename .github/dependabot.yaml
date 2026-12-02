@@ -27,3 +27,16 @@ updates:
       golang:
         patterns:
           - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "Dependencies"
+    groups:
+      actions:
+        patterns:
+          - "*"
