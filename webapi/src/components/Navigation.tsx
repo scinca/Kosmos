@@ -9,6 +9,7 @@ import {
 	Tooltip,
 } from "@mantine/core";
 import {
+	DevicesIcon,
 	GearSixIcon,
 	HouseIcon,
 	type Icon,
@@ -31,6 +32,7 @@ export interface NavigationProps {
 
 const navLinks: NavItem[] = [
 	{ icon: HouseIcon, label: "Home", to: "/" },
+	{ icon: DevicesIcon, label: "Devices", to: "/devices" },
 	{ icon: GearSixIcon, label: "Settings", to: "/settings" },
 ];
 
@@ -51,26 +53,33 @@ export default function Navigation({ open, onToggle }: NavigationProps) {
 			style={{ overflow: "hidden" }}
 		>
 			<Box>
-				<Group justify="space-between" wrap="nowrap" mih={44} pb="xs" mb="md">
-					{open && <Title order={3}>Dashboard</Title>}
-					<ActionIcon
-						variant="subtle"
-						color="gray"
-						h={44}
-						w={49}
-						onClick={onToggle}
-						aria-label="Toggle navigation"
-						aria-expanded={open}
+				<Group justify="space-between" wrap="nowrap" mih={44} mb="sm">
+					{open && <Title order={3}>Kosmos</Title>}
+					<Tooltip
+						key="Toggle navigation"
+						label="Open Sidebar"
+						position="right"
+						disabled={open}
 					>
-						<SidebarSimpleIcon size={25} />
-					</ActionIcon>
+						<ActionIcon
+							variant="subtle"
+							color="gray"
+							h={44}
+							w={49}
+							onClick={onToggle}
+							aria-label="Toggle navigation"
+							aria-expanded={open}
+						>
+							<SidebarSimpleIcon size={25} />
+						</ActionIcon>
+					</Tooltip>
 				</Group>
 
 				<Divider mb="xs" />
 
 				<Stack gap={4}>
 					{navLinks.map(({ icon: IconComponent, label, to }) => {
-						const isActive = Boolean(matchRoute({ to, fuzzy: to !== "/" }));
+						const isActive = Boolean(matchRoute({ to, fuzzy: to !== "/" })); // returns false or an object.
 
 						return (
 							<Tooltip

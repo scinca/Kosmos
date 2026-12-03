@@ -1,3 +1,4 @@
+import { Title } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authed/settings")({
@@ -5,5 +6,5 @@ export const Route = createFileRoute("/_authed/settings")({
 });
 
 function RouteComponent() {
-	return <div>Hello "/_authed/settings"!</div>;
+	return <Title order={1}>Settings</Title>;
 }
