@@ -27,6 +27,8 @@ var ErrNotEnrolled = errors.New("The agent is not enrolled")
 const keyPemFile string = "key.pem"
 const certPemFile string = "cert.pem"
 
+// TODO: pending key path
+
 func Load(basePath string) (*Identity, error) {
 	id := &Identity{}
 
@@ -59,6 +61,10 @@ func Load(basePath string) (*Identity, error) {
 }
 
 func (i *Identity) BeginEnrollment() ([]byte, error) {
+	if err := os.MkdirAll(filepath.Dir(i.keyPath), 0o700); err != nil {
+		return nil, fmt.Errorf("error creating base directory: %w", err)
+	}
+
 	// TODO: Check whether p256 and ecdsa are the best after anthropic or cloudflare statement (mostlikely).
 	// Also determine whether the infrastructure support is there.
 	key, err := ecdsa.GenerateKey(elliptic.P256(), nil) // io reader is ignored anyways.
