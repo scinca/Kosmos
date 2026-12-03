@@ -12,4 +12,4 @@ export const Route = createFileRoute("/_authed")({
 	component: Dashboard,
 });
 
-const getUser = createServerFn({ method: "GET" }).handler(async () => true);
+const getUser = createServerFn({ method: "GET" }).handler(async () => true); // temporary, replace with proper auth.
