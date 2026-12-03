@@ -1,0 +1,7 @@
+package identity
+
+import "crypto/tls"
+
+func (i *Identity) GetClientCertificate(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+	return i.cert, nil
+}
