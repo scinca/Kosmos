@@ -1,9 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import Dashboard from "#/components/Dashboard";
 
 export const Route = createFileRoute("/_authed")({
 	beforeLoad: async ({ location }) => {
-		const user = getUser();
+		const user = await getUser();
 		if (!user) {
 			throw redirect({ to: "/login", search: { redirect: location.href } });
 		}
@@ -11,6 +12,4 @@ export const Route = createFileRoute("/_authed")({
 	component: Dashboard,
 });
 
-function getUser(): boolean {
-	return true; // currently a dummy. Should be replaced by auth0 or some...
-}
+const getUser = createServerFn({ method: "GET" }).handler(async () => true);
