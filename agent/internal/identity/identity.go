@@ -17,7 +17,7 @@ import (
 	"github.com/google/renameio/v2"
 )
 
-type Identity struct {
+type Identity struct { // maybe consider atomic pointer if complete enrollment runs while other code does tls handshake (also the getclientcertificate needs to be implemented)
 	cert         *tls.Certificate
 	identityPath string
 }
@@ -33,27 +33,16 @@ func (i *Identity) pending() string {
 }
 
 func Load(basePath string) (*Identity, error) {
-	id := &Identity{}
-
-	id.identityPath = filepath.Join(basePath, identityFile)
-
-	_, err := os.Stat(id.identityPath)
-
-	switch {
-	case errors.Is(err, fs.ErrNotExist):
-		// if the files dont exist we still need to return the id because the other methods depend on it.
-		return id, ErrNotEnrolled
-	case err != nil: //other error.
-		return nil, fmt.Errorf("incomplete identity in %s: %w", basePath, err)
+	id := &Identity{
+		identityPath: filepath.Join(basePath, identityFile),
 	}
 
 	cert, err := tls.LoadX509KeyPair(id.identityPath, id.identityPath)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			// if the files dont exist we still need to return the id because the other methods depend on it.
+			// if the files dont exist we still need to return the id because BeginEnrollment depends on it.
 			return id, ErrNotEnrolled
 		}
-
 		return id, fmt.Errorf("Bad data: %w", err)
 	}
 
