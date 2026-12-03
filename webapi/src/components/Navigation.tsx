@@ -12,7 +12,7 @@ import {
 	GearSixIcon,
 	HouseIcon,
 	type Icon,
-	ListIcon,
+	SidebarSimpleIcon,
 	SignOutIcon,
 	UserSwitchIcon,
 } from "@phosphor-icons/react";
@@ -62,7 +62,7 @@ export default function Navigation({ open, onToggle }: NavigationProps) {
 						aria-label="Toggle navigation"
 						aria-expanded={open}
 					>
-						<ListIcon size={25} />
+						<SidebarSimpleIcon size={25} />
 					</ActionIcon>
 				</Group>
 
