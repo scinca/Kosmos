@@ -27,7 +27,11 @@ var ErrNotEnrolled = errors.New("The agent is not enrolled")
 const keyPemFile string = "key.pem"
 const certPemFile string = "cert.pem"
 
-// TODO: pending key path
+const pendingKeyFile string = "pending.pem"
+
+func (i *Identity) pending() string {
+	return filepath.Join(filepath.Dir(i.keyPath), pendingKeyFile)
+}
 
 func Load(basePath string) (*Identity, error) {
 	id := &Identity{}
@@ -46,7 +50,7 @@ func Load(basePath string) (*Identity, error) {
 		// if the files dont exist we still need to return the id because the other methods depend on it.
 		return id, ErrNotEnrolled
 	case keyExistsErr != nil || certExistsErr != nil:
-		return nil, fmt.Errorf("incomplete identity in %s (key: %w, cert: %w)", basePath, keyExistsErr, certExistsErr)
+		return nil, fmt.Errorf("incomplete identity in %s: %w", basePath,errors.Join())
 	}
 
 	cert, err := tls.LoadX509KeyPair(certPath, keyPath)
@@ -82,7 +86,7 @@ func (i *Identity) BeginEnrollment() ([]byte, error) {
 		return nil, err // context
 	}
 
-	renameio.WriteFile(i.keyPath, keyPEM, 0o600)
+	renameio.WriteFile(i.pending(), keyPEM, 0o600)
 
 	csrPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})
 	return csrPEM, nil
@@ -99,14 +103,18 @@ func keyToPem(key *ecdsa.PrivateKey) ([]byte, error) {
 }
 
 func (i *Identity) CompleteEnrollment(certData []byte) error {
-	keyPEM, err := os.ReadFile(i.keyPath)
+	keyPEM, err := os.ReadFile(i.pending())
 	if err != nil {
 		return err //context
 	}
 
 	certificate, err := tls.X509KeyPair(certData, keyPEM)
 	if err != nil {
-		return err
+		return fmt.Errorf("Pending key does not match: %w", err)
+	}
+
+	if err := os.Rename(i.pending(), i.keyPath); err != nil {
+		return fmt.Errorf("error writing key: %w", err)
 	}
 
 	i.cert = &certificate
