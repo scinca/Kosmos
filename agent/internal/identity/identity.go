@@ -12,49 +12,48 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/google/renameio/v2"
 )
 
 type Identity struct {
-	cert     *tls.Certificate
-	certPath string
-	keyPath  string
+	cert         *tls.Certificate
+	identityPath string
 }
 
 var ErrNotEnrolled = errors.New("The agent is not enrolled")
 
-const keyPemFile string = "key.pem"
-const certPemFile string = "cert.pem"
+const identityFile string = "identity.pem"
 
 const pendingKeyFile string = "pending.pem"
 
 func (i *Identity) pending() string {
-	return filepath.Join(filepath.Dir(i.keyPath), pendingKeyFile)
+	return filepath.Join(filepath.Dir(i.identityPath), pendingKeyFile)
 }
 
 func Load(basePath string) (*Identity, error) {
 	id := &Identity{}
 
-	keyPath := filepath.Join(basePath, keyPemFile)
-	id.keyPath = keyPath
+	id.identityPath = filepath.Join(basePath, identityFile)
 
-	certPath := filepath.Join(basePath, certPemFile)
-	id.certPath = certPath
-
-	_, keyExistsErr := os.Stat(keyPath)
-	_, certExistsErr := os.Stat(certPath)
+	_, err := os.Stat(id.identityPath)
 
 	switch {
-	case errors.Is(keyExistsErr, fs.ErrNotExist) || errors.Is(certExistsErr, fs.ErrNotExist):
+	case errors.Is(err, fs.ErrNotExist):
 		// if the files dont exist we still need to return the id because the other methods depend on it.
 		return id, ErrNotEnrolled
-	case keyExistsErr != nil || certExistsErr != nil:
-		return nil, fmt.Errorf("incomplete identity in %s: %w", basePath, errors.Join(keyExistsErr, certExistsErr))
+	case err != nil: //other error.
+		return nil, fmt.Errorf("incomplete identity in %s: %w", basePath, err)
 	}
 
-	cert, err := tls.LoadX509KeyPair(certPath, keyPath)
+	cert, err := tls.LoadX509KeyPair(id.identityPath, id.identityPath)
 	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			// if the files dont exist we still need to return the id because the other methods depend on it.
+			return id, ErrNotEnrolled
+		}
+
 		return id, fmt.Errorf("Bad data: %w", err)
 	}
 
@@ -65,7 +64,7 @@ func Load(basePath string) (*Identity, error) {
 }
 
 func (i *Identity) BeginEnrollment() ([]byte, error) {
-	if err := os.MkdirAll(filepath.Dir(i.keyPath), 0o700); err != nil {
+	if err := os.MkdirAll(filepath.Dir(i.identityPath), 0o700); err != nil {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
 	}
 
@@ -86,7 +85,9 @@ func (i *Identity) BeginEnrollment() ([]byte, error) {
 		return nil, err // context
 	}
 
-	renameio.WriteFile(i.pending(), keyPEM, 0o600)
+	if err := renameio.WriteFile(i.pending(), keyPEM, 0o600); err != nil {
+		return nil, err
+	}
 
 	csrPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})
 	return csrPEM, nil
@@ -108,14 +109,17 @@ func (i *Identity) CompleteEnrollment(certData []byte) error {
 		return err //context
 	}
 
-	certificate, err := tls.X509KeyPair(certData, keyPEM)
+	bundle := slices.Concat(keyPEM, certData)
+	certificate, err := tls.X509KeyPair(bundle, bundle)
 	if err != nil {
 		return fmt.Errorf("Pending key does not match: %w", err)
 	}
 
-	if err := os.Rename(i.pending(), i.keyPath); err != nil {
+	if err := renameio.WriteFile(i.identityPath, bundle, 0o600); err != nil {
 		return fmt.Errorf("error writing key: %w", err)
 	}
+
+	_ = os.Remove(i.pending()) // cleanup, doesn't really matter if its a leftover.
 
 	i.cert = &certificate
 	return nil
