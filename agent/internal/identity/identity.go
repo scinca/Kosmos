@@ -50,7 +50,7 @@ func Load(basePath string) (*Identity, error) {
 		// if the files dont exist we still need to return the id because the other methods depend on it.
 		return id, ErrNotEnrolled
 	case keyExistsErr != nil || certExistsErr != nil:
-		return nil, fmt.Errorf("incomplete identity in %s: %w", basePath,errors.Join())
+		return nil, fmt.Errorf("incomplete identity in %s: %w", basePath, errors.Join(keyExistsErr, certExistsErr))
 	}
 
 	cert, err := tls.LoadX509KeyPair(certPath, keyPath)
