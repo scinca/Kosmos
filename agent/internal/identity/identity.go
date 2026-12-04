@@ -38,6 +38,7 @@ var ErrNotEnrolled = errors.New("The agent is not enrolled")
 
 const identityFile string = "identity.pem"
 const pendingKeyFile string = "pending.pem"
+const filePermissions os.FileMode = 0o600
 
 // pending creates the filepath for the pending file, so it isn't a permanent struct field.
 func (i *Identity) pending() string {
@@ -88,7 +89,7 @@ func (i *Identity) BeginEnrollment() (CsrPEM, error) {
 		return nil, err // context
 	}
 
-	if err := renameio.WriteFile(i.pending(), keyPEM, 0o600); err != nil {
+	if err := renameio.WriteFile(i.pending(), keyPEM, filePermissions); err != nil {
 		return nil, err
 	}
 
@@ -96,7 +97,7 @@ func (i *Identity) BeginEnrollment() (CsrPEM, error) {
 	return CsrPEM(csrPEM), nil
 }
 
-func keyToPem(key *ecdsa.PrivateKey) ([]byte, error) {
+func keyToPem(key any) ([]byte, error) {
 	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
 	if err != nil {
 		return nil, err
@@ -121,7 +122,7 @@ func (i *Identity) CompleteEnrollment(data CertPEM) error {
 
 	bundle := slices.Concat(keyPEM, certPEM)
 
-	if err := renameio.WriteFile(i.identityPath, bundle, 0o600); err != nil {
+	if err := renameio.WriteFile(i.identityPath, bundle, filePermissions); err != nil {
 		return fmt.Errorf("error writing key: %w", err)
 	}
 
