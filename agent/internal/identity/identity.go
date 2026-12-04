@@ -17,18 +17,26 @@ import (
 	"github.com/google/renameio/v2"
 )
 
-type Identity struct { // maybe consider atomic pointer if complete enrollment runs while other code does tls handshake (also the getclientcertificate needs to be implemented)
+/*
+ * maybe consider atomic pointer if complete enrollment runs while other code does tls handshake
+ * The GetClientCertificate method is the only one that tries to read the cert.
+ */
+
+// Identity is the central struct that holds the certificate and its filepath
+type Identity struct {
 	cert         *tls.Certificate
 	identityPath string
 }
 
+// CsrPEM is used to avoid confusion between formats.
 type CsrPEM []byte
+
+// CertPEM is used to avoid confusion between formats.
 type CertPEM []byte
 
 var ErrNotEnrolled = errors.New("The agent is not enrolled")
 
 const identityFile string = "identity.pem"
-
 const pendingKeyFile string = "pending.pem"
 
 // pending creates the filepath for the pending file, so it isn't a permanent struct field.
@@ -36,12 +44,14 @@ func (i *Identity) pending() string {
 	return filepath.Join(filepath.Dir(i.identityPath), pendingKeyFile)
 }
 
+// Load is the "constructor for identity.
+// It creates a new identity and loads the certificate from disk
 func Load(basePath string) (*Identity, error) {
 	id := &Identity{
 		identityPath: filepath.Join(basePath, identityFile),
 	}
 
-	cert, err := tls.LoadX509KeyPair(id.identityPath, id.identityPath)
+	certificate, err := tls.LoadX509KeyPair(id.identityPath, id.identityPath)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			// if the files dont exist we still need to return the id because BeginEnrollment depends on it.
@@ -50,19 +60,20 @@ func Load(basePath string) (*Identity, error) {
 		return id, fmt.Errorf("Bad data: %w", err)
 	}
 
-	// code runs outside main loop so this will not need mutex or similar
-	id.cert = &cert
+	id.cert = &certificate
 
 	return id, nil
 }
 
+// BeginEnrollment starts teh enrollment process.
+// It creates a new private key and returns a certificate signing request.
 func (i *Identity) BeginEnrollment() (CsrPEM, error) {
 	if err := os.MkdirAll(filepath.Dir(i.identityPath), 0o700); err != nil {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
 	}
 
 	// determine whether the infrastructure support is there for ed25519.
-	key, err := ecdsa.GenerateKey(elliptic.P256(), nil) // io reader is ignored anyways.
+	key, err := ecdsa.GenerateKey(elliptic.P256(), nil)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to generate key: %w", err)
 	}
@@ -93,6 +104,8 @@ func keyToPem(key *ecdsa.PrivateKey) ([]byte, error) {
 	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), nil
 }
 
+// CompleteEnrollment needs the signed certificate in PEM format and saves it to disk.
+// It internally also validates if it matches the pending key.
 func (i *Identity) CompleteEnrollment(data CertPEM) error {
 	keyPEM, err := os.ReadFile(i.pending())
 	if err != nil {
