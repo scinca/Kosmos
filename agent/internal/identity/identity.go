@@ -102,6 +102,11 @@ func (i *Identity) CompleteEnrollment(certPem CertPEM) error {
 	return i.saveBundle(keyPEM, []byte(certPem))
 }
 
+// used by transport
+func (i *Identity) GetClientCertificate(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+	return i.cert.Load(), nil // possibly add error handling back in.
+}
+
 func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
 	certificate, err := tls.X509KeyPair(certPem, keyPem)
 	if err != nil {
