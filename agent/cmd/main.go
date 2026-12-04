@@ -1,11 +1,18 @@
 package main
 
 import (
-	"fmt"
-
-	"github.com/scinca/Kosmos/internal/version"
+	"context"
+	"os"
+	"os/signal"
+	"syscall"
 )
 
 func main() {
-	fmt.Printf("Starting application v%s\n", version.Version)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	init_logging()
+
+	client := load_identity()
+	client.DoSth()
+	runCycle(ctx)
 }
