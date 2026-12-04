@@ -2,7 +2,6 @@ package identity
 
 import (
 	"errors"
-	"path/filepath"
 	"testing"
 )
 
@@ -14,22 +13,13 @@ type testCase struct {
 
 // TestLoadEmptyDir should return an needs renewal error.
 func TestLoadEmptyDir(t *testing.T) {
-	tc := testCase{
-		name:          "Load Empty directory should return error.",
-		wantErr:       true,
-		directoryPath: "",
-	}
+	_, err := Load(t.TempDir())
 
-	dir := t.TempDir()
-	path := filepath.Join(dir, tc.directoryPath)
-
-	_, err := Load(path)
-	got := err != nil
-	if tc.wantErr != got {
-		t.Errorf("Case %s: got: %t, want: %t", tc.name, got, tc.wantErr)
+	if err == nil {
+		t.Fatalf("Load Empty directory should return error: got: %v, want: %v", err, ErrNotEnrolled)
 	}
 
 	if !errors.Is(err, ErrNotEnrolled) {
-		t.Errorf("Case %s: returned the wrong error: got: %v", tc.name, err)
+		t.Errorf("returned the wrong error: got: %v", err)
 	}
 }
