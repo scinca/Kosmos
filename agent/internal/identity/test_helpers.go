@@ -82,3 +82,21 @@ func newTestCA(t *testing.T) (*x509.Certificate, *ecdsa.PrivateKey) {
 
 	return cert, key
 }
+
+func createTestIdentity(t *testing.T, expiry time.Time) *Identity {
+	t.Helper()
+	id, _ := Load(t.TempDir())
+	csr, err := id.BeginEnrollment()
+	if err != nil {
+		t.Fatal("setup failed")
+	}
+
+	caCert, caKey := newTestCA(t)
+	certPem := signCsr(t, csr, caCert, caKey, expiry)
+
+	if err := id.CompleteEnrollment(certPem); err != nil {
+		t.Fatal("setup failed")
+	}
+
+	return id
+}
