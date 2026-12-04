@@ -5,12 +5,6 @@ import (
 	"testing"
 )
 
-type testCase struct {
-	name          string
-	wantErr       bool
-	directoryPath string
-}
-
 // TestLoadEmptyDir should return an needs renewal error.
 func TestLoadEmptyDir(t *testing.T) {
 	_, err := Load(t.TempDir())
