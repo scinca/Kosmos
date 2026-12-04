@@ -7,13 +7,13 @@ import (
 // NeedsRenewal checks the leaf NotAfter field
 func (i *Identity) NeedsRenewal() bool {
 	expiration := time.Now().Add(10 * 24 * time.Hour)
-	return i.cert.Leaf.NotAfter.After(expiration)
+	return i.cert.Load().Leaf.NotAfter.After(expiration)
 }
 
 // Renew needs the fresh cert in pem format to persist it.
 // It internally validates it and writes to disk
 func (i *Identity) Renew(certPem CertPEM) error {
-	keyPem, err := keyToPem(i.cert.PrivateKey)
+	keyPem, err := keyToPem(i.cert.Load().PrivateKey)
 	if err != nil {
 		return err
 	}

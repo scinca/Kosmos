@@ -13,18 +13,14 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"sync/atomic"
 
 	"github.com/google/renameio/v2"
 )
 
-/*
- * maybe consider atomic pointer if complete enrollment runs while other code does tls handshake
- * The GetClientCertificate method is the only one that tries to read the cert.
- */
-
 // Identity is the central struct that holds the certificate and its filepath
 type Identity struct {
-	cert         *tls.Certificate
+	cert         atomic.Pointer[tls.Certificate]
 	identityPath string
 }
 
@@ -54,15 +50,13 @@ func Load(basePath string) (*Identity, error) {
 
 	certificate, err := tls.LoadX509KeyPair(id.identityPath, id.identityPath)
 	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			// if the files dont exist we still need to return the id because BeginEnrollment depends on it.
+		if errors.Is(err, fs.ErrNotExist) { // if the files dont exist, still return id because enrollment depends on it.
 			return id, ErrNotEnrolled
 		}
 		return id, fmt.Errorf("Bad data: %w", err)
 	}
 
-	id.cert = &certificate
-
+	id.cert.Store(&certificate)
 	return id, nil
 }
 
@@ -127,6 +121,6 @@ func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
 		return fmt.Errorf("error writing key: %w", err)
 	}
 
-	i.cert = &certificate
+	i.cert.Store(&certificate)
 	return nil
 }
