@@ -38,7 +38,7 @@ var ErrNotEnrolled = errors.New("The agent is not enrolled")
 
 const identityFile string = "identity.pem"
 const pendingKeyFile string = "pending.pem"
-const filePermissions os.FileMode = 0o600
+const permissions os.FileMode = 0o600
 
 // pending creates the filepath for the pending file, so it isn't a permanent struct field.
 func (i *Identity) pending() string {
@@ -89,7 +89,7 @@ func (i *Identity) BeginEnrollment() (CsrPEM, error) {
 		return nil, err // context
 	}
 
-	if err := renameio.WriteFile(i.pending(), keyPEM, filePermissions); err != nil {
+	if err := renameio.WriteFile(i.pending(), keyPEM, permissions); err != nil {
 		return nil, err
 	}
 
@@ -120,9 +120,7 @@ func (i *Identity) CompleteEnrollment(data CertPEM) error {
 		return fmt.Errorf("Pending key does not match: %w", err)
 	}
 
-	bundle := slices.Concat(keyPEM, certPEM)
-
-	if err := renameio.WriteFile(i.identityPath, bundle, filePermissions); err != nil {
+	if err := i.saveBundle(keyPEM, certPEM); err != nil {
 		return fmt.Errorf("error writing key: %w", err)
 	}
 
@@ -130,4 +128,10 @@ func (i *Identity) CompleteEnrollment(data CertPEM) error {
 
 	i.cert = &certificate
 	return nil
+}
+
+func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
+	bundle := slices.Concat(keyPem, certPem)
+	return renameio.WriteFile(i.identityPath, bundle, permissions)
+
 }
