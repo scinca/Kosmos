@@ -38,8 +38,7 @@ func New(id *identity.Identity, baseUrl string) *ApiClient {
 // TODOS:
 // Actual enrollment flow, getting the enrollment token...
 
-func (cl *ApiClient) SendCSR(csr identity.CsrPEM, token string) ([]byte, error) {
+func SendCSR(csr identity.CsrPEM, token string) (identity.CertPEM, error) {
 
 	return nil, nil
-
 }
