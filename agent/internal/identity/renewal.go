@@ -10,6 +10,8 @@ func (i *Identity) NeedsRenewal() bool {
 	return i.cert.Leaf.NotAfter.After(expiration)
 }
 
+// Renew needs the fresh cert in pem format to persist it.
+// It internally validates it and writes to disk
 func (i *Identity) Renew(certPem CertPEM) error {
 	keyPem, err := keyToPem(i.cert.PrivateKey)
 	if err != nil {
