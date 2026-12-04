@@ -12,6 +12,7 @@ type testCase struct {
 	directoryPath string
 }
 
+// TestLoadEmptyDir should return an needs renewal error.
 func TestLoadEmptyDir(t *testing.T) {
 	tc := testCase{
 		name:          "Load Empty directory should return error.",
