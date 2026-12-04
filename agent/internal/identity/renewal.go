@@ -1,8 +1,6 @@
 package identity
 
 import (
-	"crypto/tls"
-	"fmt"
 	"time"
 )
 
@@ -12,23 +10,11 @@ func (i *Identity) NeedsRenewal() bool {
 	return i.cert.Leaf.NotAfter.After(expiration)
 }
 
-func (i *Identity) Renew(data CertPEM) error {
+func (i *Identity) Renew(certPem CertPEM) error {
 	keyPem, err := keyToPem(i.cert.PrivateKey)
 	if err != nil {
 		return err
 	}
 
-	certPem := []byte(data)
-
-	certificate, err := tls.X509KeyPair(certPem, keyPem)
-	if err != nil {
-		return err
-	}
-
-	if err := i.saveBundle(keyPem, certPem); err != nil {
-		return fmt.Errorf("error writing key: %w", err)
-	}
-
-	i.cert = &certificate
-	return nil
+	return i.saveBundle(keyPem, []byte(certPem))
 }

@@ -107,31 +107,26 @@ func keyToPem(key any) ([]byte, error) {
 
 // CompleteEnrollment needs the signed certificate in PEM format and saves it to disk.
 // It internally also validates if it matches the pending key.
-func (i *Identity) CompleteEnrollment(data CertPEM) error {
+func (i *Identity) CompleteEnrollment(certPem CertPEM) error {
 	keyPEM, err := os.ReadFile(i.pending())
 	if err != nil {
 		return err //context
 	}
 
-	certPEM := []byte(data)
+	defer os.Remove(i.pending())
+	return i.saveBundle(keyPEM, []byte(certPem))
+}
 
-	certificate, err := tls.X509KeyPair(certPEM, keyPEM)
+func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
+	certificate, err := tls.X509KeyPair(certPem, keyPem)
 	if err != nil {
 		return fmt.Errorf("Pending key does not match: %w", err)
 	}
 
-	if err := i.saveBundle(keyPEM, certPEM); err != nil {
+	if err := renameio.WriteFile(i.identityPath, slices.Concat(keyPem, certPem), permissions); err != nil {
 		return fmt.Errorf("error writing key: %w", err)
 	}
 
-	_ = os.Remove(i.pending()) // cleanup, doesn't really matter if it fails since directory is root owned.
-
 	i.cert = &certificate
 	return nil
-}
-
-func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
-	bundle := slices.Concat(keyPem, certPem)
-	return renameio.WriteFile(i.identityPath, bundle, permissions)
-
 }
