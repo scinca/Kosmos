@@ -23,7 +23,6 @@ type Identity struct { // maybe consider atomic pointer if complete enrollment r
 }
 
 type CsrPEM []byte
-type KeyPEM []byte
 type CertPEM []byte
 
 var ErrNotEnrolled = errors.New("The agent is not enrolled")
@@ -78,7 +77,7 @@ func (i *Identity) BeginEnrollment() (CsrPEM, error) {
 		return nil, err // context
 	}
 
-	if err := renameio.WriteFile(i.pending(), []byte(keyPEM), 0o600); err != nil {
+	if err := renameio.WriteFile(i.pending(), keyPEM, 0o600); err != nil {
 		return nil, err
 	}
 
@@ -86,23 +85,21 @@ func (i *Identity) BeginEnrollment() (CsrPEM, error) {
 	return CsrPEM(csrPEM), nil
 }
 
-func keyToPem(key *ecdsa.PrivateKey) (KeyPEM, error) {
+func keyToPem(key *ecdsa.PrivateKey) ([]byte, error) {
 	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
 	if err != nil {
 		return nil, err
 	}
-
-	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
-	return KeyPEM(keyPEM), nil
+	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), nil
 }
 
-func (i *Identity) CompleteEnrollment(certData CertPEM) error {
+func (i *Identity) CompleteEnrollment(data CertPEM) error {
 	keyPEM, err := os.ReadFile(i.pending())
 	if err != nil {
 		return err //context
 	}
 
-	certPEM := []byte(certData) // cast back once.
+	certPEM := []byte(data)
 
 	certificate, err := tls.X509KeyPair(certPEM, keyPEM)
 	if err != nil {

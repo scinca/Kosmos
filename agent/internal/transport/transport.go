@@ -40,4 +40,6 @@ func New(id *identity.Identity, baseUrl string) *ApiClient {
 
 func (cl *ApiClient) SendCSR(csr identity.CsrPEM, token string) ([]byte, error) {
 
+	return nil, nil
+
 }
