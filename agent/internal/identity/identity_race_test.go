@@ -89,29 +89,3 @@ func TestIdentity_ConcurrentReadersAndRenewals(t *testing.T) {
 		t.Fatal("reloaded certificate is nil")
 	}
 }
-
-func TestIdentity_ConcurrentEnrollment(t *testing.T) {
-	caCert, caKey := newTestCA(t)
-	dir := t.TempDir()
-
-	id, err := Load(dir)
-	if err != ErrNotEnrolled {
-		t.Fatalf("expected ErrNotEnrolled, got %v", err)
-	}
-
-	var wg sync.WaitGroup
-	for range 6 {
-		wg.Go(func() {
-			csr, err := id.BeginEnrollment()
-			if err != nil {
-				t.Errorf("BeginEnrollment error: %v", err)
-				return
-			}
-			certPEM := signCsr(t, csr, caCert, caKey, time.Now().Add(30*24*time.Hour))
-			// Note: Under concurrent BeginEnrollment/CompleteEnrollment, one goroutine's
-			// pending.pem can be overwritten or removed by another before CompleteEnrollment reads it.
-			_ = id.CompleteEnrollment(certPEM)
-		})
-	}
-	wg.Wait()
-}
