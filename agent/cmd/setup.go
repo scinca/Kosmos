@@ -19,8 +19,8 @@ func init_logging() {
 	slog.Info("starting application", "version", version.Version)
 }
 
-// run_cycle is the main application loop
-func run_cycle(ctx context.Context) {
+// runCycle is the main application loop
+func runCycle(ctx context.Context) {
 	ticker := time.NewTicker(1 * time.Second)
 	for {
 		select {

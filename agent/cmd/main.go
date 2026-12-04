@@ -14,5 +14,5 @@ func main() {
 
 	client := load_identity()
 	client.DoSth()
-	run_cycle(ctx)
+	runCycle(ctx)
 }
