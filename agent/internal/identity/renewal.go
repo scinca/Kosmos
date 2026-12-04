@@ -7,7 +7,8 @@ import (
 // NeedsRenewal checks the leaf NotAfter field
 func (i *Identity) NeedsRenewal() bool {
 	expiration := time.Now().Add(10 * 24 * time.Hour)
-	return i.cert.Load().Leaf.NotAfter.After(expiration)
+	cert := i.cert.Load()
+	return cert == nil || cert.Leaf.NotAfter.Before(expiration)
 }
 
 // Renew needs the fresh cert in pem format to persist it.
