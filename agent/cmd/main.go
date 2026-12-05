@@ -12,7 +12,7 @@ func main() {
 	defer stop()
 	init_logging()
 
-	client := load_identity()
+	client := load_identity(ctx)
 	client.DoSth()
 	runCycle(ctx)
 }

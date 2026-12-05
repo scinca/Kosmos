@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
@@ -60,6 +61,7 @@ func Load(basePath string) (*Identity, error) {
 // BeginEnrollment starts the enrollment process.
 // It creates a new private key and returns a certificate signing request.
 func (i *Identity) BeginEnrollment() (PEM, error) {
+	slog.Info("Begin enrollment")
 	if err := os.MkdirAll(filepath.Dir(i.identityPath), 0o700); err != nil {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
 	}
@@ -95,6 +97,7 @@ func (i *Identity) CompleteEnrollment(certPem PEM) error {
 	}
 
 	defer os.Remove(i.pending())
+	slog.Info("Enrollment complete")
 	return i.saveBundle(keyPEM, []byte(certPem))
 }
 

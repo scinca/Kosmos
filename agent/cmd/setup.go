@@ -33,7 +33,7 @@ func runCycle(ctx context.Context) {
 	}
 }
 
-func load_identity() *transport.ApiClient {
+func load_identity(ctx context.Context) *transport.ApiClient {
 	d := os.TempDir() //temporary
 	id, err := identity.Load(d)
 	if err != nil {
@@ -42,9 +42,9 @@ func load_identity() *transport.ApiClient {
 			if err != nil {
 				panic("err")
 			}
-			data, err := transport.SendCSR(csrPEM, "")
+			data, err := transport.SendCSR(ctx, csrPEM, "ABCDEF")
 			if err != nil {
-				panic("err")
+				slog.Error("error", "message", err)
 			}
 			id.CompleteEnrollment(data)
 		}

@@ -1,6 +1,7 @@
-import "reflect-metadata";
+import "reflect-metadata"; // needs to be first
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import {resolve} from "node:path"
 import * as x509 from "@peculiar/x509";
 
 x509.cryptoProvider.set(crypto);
@@ -10,10 +11,14 @@ interface Ca {
 	privateKey: CryptoKey;
 }
 
+const CERT_PATH = resolve(process.env.CA_CERT_PATH ?? "certs/ca.crt");
+const KEY_PATH = resolve(process.env.CA_KEY_PATH ?? "certs/ca.key");
+
+
 export async function loadCa(): Promise<Ca> {
 	const [certPem, keyPem] = await Promise.all([
-		readFile("./ca.crt", "utf8"),
-		readFile("./ca.key", "utf8"),
+		readFile(CERT_PATH, "utf8"),
+		readFile(KEY_PATH, "utf8"),
 	]);
 
 	const privateKey = await crypto.subtle.importKey(
@@ -26,6 +31,7 @@ export async function loadCa(): Promise<Ca> {
 
 	return { certPem, privateKey };
 }
+
 const VALIDITY_DAYS = 45;
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
 

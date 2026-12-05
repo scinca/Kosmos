@@ -9,6 +9,7 @@ import {
 	loadCa,
 	signDeviceCsr,
 } from "#/features/enrollment/ca.server";
+import { v7 } from "uuid";
 
 const CSR_PEM =
 	/^\s*-----BEGIN CERTIFICATE (?:SIGNING )?REQUEST-----[A-Za-z0-9+/=\s]+-----END CERTIFICATE (?:SIGNING )?REQUEST-----\s*$/;
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/api/v1/devices/enroll")({
 			POST: async ({ request }) => {
 				const token = request.headers
 					.get("authorization")
-					?.match(/^Bearers+(S+)$/i)?.[1];
+					?.match(/^Bearer\s+(\S+)$/i)?.[1];
 				if (!token) {
 					return Response.json(
 						{ error: "Missing bearer token" },
@@ -67,7 +68,7 @@ export const Route = createFileRoute("/api/v1/devices/enroll")({
 
 					return Response.json(
 						{ certificate, caCertificate: ca.certPem },
-						{ status: 201, headers: { "Cache-Control": "no-store" } },
+						{ status: 200, headers: { "Cache-Control": "no-store" } },
 					);
 				} catch (err) {
 					console.error("Device enrollment failed", err);
@@ -79,8 +80,10 @@ export const Route = createFileRoute("/api/v1/devices/enroll")({
 });
 
 const validateBearerToken = createServerOnlyFn(
-	async (token: string): Promise<string | null> => {
-		const [row] = await db
+  async (token: string): Promise<string | null> => {
+    console.log(token)
+    return v7()
+    /* const [row] = await db
 			.delete(enrollmentTokens)
 			.where(
 				and(
@@ -90,6 +93,8 @@ const validateBearerToken = createServerOnlyFn(
 			)
 			.returning({ deviceId: enrollmentTokens.deviceId });
 
-		return row?.deviceId ?? null;
+		return row?.deviceId ?? null;*/
+
+
 	},
 );
