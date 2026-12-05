@@ -34,11 +34,3 @@ func New(id *identity.Identity, baseUrl string) *ApiClient {
 	}
 
 }
-
-// TODOS:
-// Actual enrollment flow, getting the enrollment token...
-
-func SendCSR(csr identity.PEM, token string) (identity.PEM, error) {
-
-	return nil, nil
-}
