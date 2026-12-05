@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"os"
 	"time"
 
 	"github.com/scinca/Kosmos/internal/identity"
@@ -23,7 +22,9 @@ func start(ctx context.Context, dir string) *application {
 	app := &application{
 		log: logger.NewModuleLogger("application"),
 	}
-	app.log.Info("start", "version", version.Version)
+	app.log.Info("starting", "version", version.Version)
+	app.load_identity(ctx, dir)
+	app.cl = transport.New(app.id, "http://localhost:3000")
 
 	return app
 }
@@ -34,7 +35,7 @@ func (a *application) runCycle(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
-			a.log.Info("shutting down application")
+			a.log.Info("shutting down")
 			return
 		case <-ticker.C:
 			a.log.Info("running cycle")
@@ -42,22 +43,21 @@ func (a *application) runCycle(ctx context.Context) {
 	}
 }
 
-func (a *application) load_identity(ctx context.Context) {
-	d := os.TempDir() //temporary
+func (a *application) load_identity(ctx context.Context, d string) {
 	id, err := identity.Load(d)
+	a.id = id
+
 	if err != nil {
 		if errors.Is(err, identity.ErrNotEnrolled) {
-			csrPEM, err := id.BeginEnrollment()
+			csrPEM, err := a.id.BeginEnrollment()
 			if err != nil {
 				a.log.Error("begin enrollment failed", "error", err)
 			}
-			data, err := transport.SendCSR(ctx, csrPEM, "ABCDEF")
+			data, err := transport.SendCSR(ctx, csrPEM, "ABCDEF") // change before going prod
 			if err != nil {
 				a.log.Error("sending csr failed", "message", err)
 			}
-			id.CompleteEnrollment(data)
+			a.id.CompleteEnrollment(data)
 		}
-
 	}
-	a.cl = transport.New(id, "http://localhost:3000")
 }

@@ -14,7 +14,5 @@ func main() {
 	defer stop()
 	logger.Setup()
 	app := start(ctx, os.TempDir())
-
-	app.load_identity(ctx)
 	app.runCycle(ctx)
 }
