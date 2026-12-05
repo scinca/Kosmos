@@ -11,11 +11,16 @@ export const relations = defineRelations(schema, (r) => ({
 			from: r.enrollmentTokens.tenantId,
 			to: r.tenants.id,
 		}),
+		devices: r.one.devices({
+			from: r.enrollmentTokens.deviceId,
+			to: r.devices.id,
+		}),
 	},
 	devices: {
 		tenant: r.one.tenants({
 			from: r.devices.tenantId,
 			to: r.tenants.id,
 		}),
+		enrollmentTokens: r.many.enrollmentTokens(),
 	},
 }));

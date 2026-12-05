@@ -19,6 +19,11 @@ export const enrollmentTokens = p.pgTable("enrollmentTokens", {
 		.notNull()
 		.$defaultFn(() => new Date(Date.now() + DAY)),
 
+	deviceId: p
+		.uuid()
+		.notNull()
+		.references(() => tenants.id),
+
 	tenantId: p
 		.uuid()
 		.notNull()
