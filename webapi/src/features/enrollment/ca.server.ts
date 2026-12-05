@@ -1,9 +1,31 @@
 import "reflect-metadata";
-import { randomBytes, webcrypto } from "node:crypto";
+import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import * as x509 from "@peculiar/x509";
 
-x509.cryptoProvider.set(webcrypto as Crypto);
+x509.cryptoProvider.set(crypto);
 
+interface Ca {
+	certPem: string;
+	privateKey: CryptoKey;
+}
+
+export async function loadCa(): Promise<Ca> {
+	const [certPem, keyPem] = await Promise.all([
+		readFile("./ca.crt", "utf8"),
+		readFile("./ca.key", "utf8"),
+	]);
+
+	const privateKey = await crypto.subtle.importKey(
+		"pkcs8",
+		x509.PemConverter.decodeFirst(keyPem),
+		{ name: "Ed25519" },
+		false,
+		["sign"],
+	);
+
+	return { certPem, privateKey };
+}
 const VALIDITY_DAYS = 45;
 const CLOCK_SKEW_MS = 5 * 60 * 1000;
 
@@ -60,13 +82,4 @@ export async function isValidCsr(pem: string): Promise<boolean> {
 	} catch {
 		return false;
 	}
-}
-
-export interface Ca {
-	certPem: string;
-	privateKey: CryptoKey;
-}
-
-export async function loadCa(): Promise<Ca> {
-	throw new Error("not implemented");
 }

@@ -23,7 +23,7 @@ export const Route = createFileRoute("/api/v1/devices/enroll")({
 			POST: async ({ request }) => {
 				const token = request.headers
 					.get("authorization")
-					?.match("/^Bearers+(S+)$/i")?.[1];
+					?.match(/^Bearers+(S+)$/i)?.[1];
 				if (!token) {
 					return Response.json(
 						{ error: "Missing bearer token" },
@@ -52,12 +52,12 @@ export const Route = createFileRoute("/api/v1/devices/enroll")({
 						return Response.json({ error: "Invalid CSR" }, { status: 400 });
 					}
 
+					const ca = await loadCa();
 					const deviceId = await validateBearerToken(token);
 					if (!deviceId) {
 						return Response.json({ error: "Invalid token" }, { status: 401 });
 					}
 
-					const ca = await loadCa();
 					const certificate = await signDeviceCsr(
 						result.data.csr,
 						deviceId,
@@ -81,15 +81,14 @@ export const Route = createFileRoute("/api/v1/devices/enroll")({
 const validateBearerToken = createServerOnlyFn(
 	async (token: string): Promise<string | null> => {
 		const [row] = await db
-			.select({ deviceId: enrollmentTokens.deviceId })
-			.from(enrollmentTokens)
+			.delete(enrollmentTokens)
 			.where(
 				and(
 					eq(enrollmentTokens.token, token),
 					gt(enrollmentTokens.expiresAtUtc, new Date()),
 				),
 			)
-			.limit(1);
+			.returning({ deviceId: enrollmentTokens.deviceId });
 
 		return row?.deviceId ?? null;
 	},
