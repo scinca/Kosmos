@@ -52,3 +52,21 @@ export async function signDeviceCsr(
 	});
 	return deviceCert.toString("pem");
 }
+
+export async function isValidCsr(pem: string): Promise<boolean> {
+	try {
+		const csr = new x509.Pkcs10CertificateRequest(pem);
+		return csr.publicKey.algorithm.name === "Ed25519" && (await csr.verify());
+	} catch {
+		return false;
+	}
+}
+
+export interface Ca {
+	certPem: string;
+	privateKey: CryptoKey;
+}
+
+export async function loadCa(): Promise<Ca> {
+	throw new Error("not implemented");
+}
