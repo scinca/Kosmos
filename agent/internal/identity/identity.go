@@ -1,8 +1,8 @@
 package identity
 
 import (
-	"crypto/ecdsa"
-	"crypto/elliptic"
+	"crypto"
+	"crypto/ed25519"
 	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
@@ -67,8 +67,7 @@ func (i *Identity) BeginEnrollment() (CsrPEM, error) {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
 	}
 
-	// determine whether the infrastructure support is there for ed25519.
-	key, err := ecdsa.GenerateKey(elliptic.P256(), nil)
+	_, key, err := ed25519.GenerateKey(nil)
 	if err != nil {
 		return nil, fmt.Errorf("Failed to generate key: %w", err)
 	}
@@ -121,7 +120,7 @@ func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
 	return nil
 }
 
-func keyToPem(key any) ([]byte, error) {
+func keyToPem(key crypto.PrivateKey) ([]byte, error) {
 	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
 	if err != nil {
 		return nil, err
