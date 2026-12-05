@@ -41,7 +41,7 @@ export async function signDeviceCsr(
 		notBefore: notBefore,
 		publicKey: csr.publicKey,
 		signingKey: caPrivateKey,
-		signingAlgorithm: { name: "ECDSA", hash: "SHA-256" },
+		signingAlgorithm: { name: "Ed25519" },
 		extensions: [
 			new x509.BasicConstraintsExtension(false, undefined, true),
 			new x509.KeyUsagesExtension(x509.KeyUsageFlags.digitalSignature, true),
