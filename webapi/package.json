@@ -23,6 +23,7 @@
     "@mantine/core": "^9.8.3",
     "@mantine/form": "^9.8.3",
     "@mantine/hooks": "^9.8.3",
+    "@peculiar/x509": "^3.1.0",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-router": "1.170.46",
@@ -33,7 +34,8 @@
     "nitro": "3.0.261103-rc",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "reflect-metadata": "^0.2.2"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
