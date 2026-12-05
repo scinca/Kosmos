@@ -13,7 +13,7 @@ func (i *Identity) NeedsRenewal() bool {
 
 // Renew needs the fresh cert in pem format to persist it.
 // It internally validates it and writes to disk
-func (i *Identity) Renew(certPem CertPEM) error {
+func (i *Identity) Renew(certPem PEM) error {
 	keyPem, err := keyToPem(i.cert.Load().PrivateKey)
 	if err != nil {
 		return err

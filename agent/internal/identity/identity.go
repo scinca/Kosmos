@@ -24,11 +24,8 @@ type Identity struct {
 	identityPath string
 }
 
-// CsrPEM is used to avoid confusion between formats.
-type CsrPEM []byte
-
-// CertPEM is used to avoid confusion between formats.
-type CertPEM []byte
+// PEM is used to avoid confusion between formats.
+type PEM []byte
 
 var ErrNotEnrolled = errors.New("The agent is not enrolled")
 
@@ -62,7 +59,7 @@ func Load(basePath string) (*Identity, error) {
 
 // BeginEnrollment starts the enrollment process.
 // It creates a new private key and returns a certificate signing request.
-func (i *Identity) BeginEnrollment() (CsrPEM, error) {
+func (i *Identity) BeginEnrollment() (PEM, error) {
 	if err := os.MkdirAll(filepath.Dir(i.identityPath), 0o700); err != nil {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
 	}
@@ -86,12 +83,12 @@ func (i *Identity) BeginEnrollment() (CsrPEM, error) {
 		return nil, err
 	}
 
-	return CsrPEM(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})), nil
+	return PEM(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})), nil
 }
 
 // CompleteEnrollment needs the signed certificate in PEM format and saves it to disk.
 // It internally also validates if it matches the pending key.
-func (i *Identity) CompleteEnrollment(certPem CertPEM) error {
+func (i *Identity) CompleteEnrollment(certPem PEM) error {
 	keyPEM, err := os.ReadFile(i.pending())
 	if err != nil {
 		return fmt.Errorf("could not read file with pending key: %w", err)
