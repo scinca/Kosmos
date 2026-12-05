@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
 import { Route as AuthedDevicesRouteImport } from './routes/_authed/devices'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
+import { Route as ApiV1DevicesEnrollRouteImport } from './routes/api/v1/devices/enroll'
 
 const AuthedRoute = AuthedRouteImport.update({
   id: '/_authed',
@@ -39,18 +40,25 @@ const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AuthedRoute,
 } as any)
+const ApiV1DevicesEnrollRoute = ApiV1DevicesEnrollRouteImport.update({
+  id: '/api/v1/devices/enroll',
+  path: '/api/v1/devices/enroll',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/login': typeof LoginRoute
   '/devices': typeof AuthedDevicesRoute
   '/settings': typeof AuthedSettingsRoute
+  '/api/v1/devices/enroll': typeof ApiV1DevicesEnrollRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/devices': typeof AuthedDevicesRoute
   '/settings': typeof AuthedSettingsRoute
   '/': typeof AuthedIndexRoute
+  '/api/v1/devices/enroll': typeof ApiV1DevicesEnrollRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -59,12 +67,14 @@ export interface FileRoutesById {
   '/_authed/devices': typeof AuthedDevicesRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/': typeof AuthedIndexRoute
+  '/api/v1/devices/enroll': typeof ApiV1DevicesEnrollRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/devices' | '/settings'
+  fullPaths:
+    '/' | '/login' | '/devices' | '/settings' | '/api/v1/devices/enroll'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/devices' | '/settings' | '/'
+  to: '/login' | '/devices' | '/settings' | '/' | '/api/v1/devices/enroll'
   id:
     | '__root__'
     | '/_authed'
@@ -72,11 +82,13 @@ export interface FileRouteTypes {
     | '/_authed/devices'
     | '/_authed/settings'
     | '/_authed/'
+    | '/api/v1/devices/enroll'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthedRoute: typeof AuthedRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ApiV1DevicesEnrollRoute: typeof ApiV1DevicesEnrollRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +128,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedSettingsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/api/v1/devices/enroll': {
+      id: '/api/v1/devices/enroll'
+      path: '/api/v1/devices/enroll'
+      fullPath: '/api/v1/devices/enroll'
+      preLoaderRoute: typeof ApiV1DevicesEnrollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -137,6 +156,7 @@ const AuthedRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AuthedRoute: AuthedRouteWithChildren,
   LoginRoute: LoginRoute,
+  ApiV1DevicesEnrollRoute: ApiV1DevicesEnrollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

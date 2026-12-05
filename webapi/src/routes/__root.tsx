@@ -5,7 +5,12 @@ import {
 } from "@mantine/core";
 import mantineCss from "@mantine/core/styles.css?url";
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+	createRootRoute,
+	HeadContent,
+	Link,
+	Scripts,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { theme } from "#/theme";
 import appCss from "../styles.css?url";
@@ -36,6 +41,7 @@ export const Route = createRootRoute({
 		],
 	}),
 	shellComponent: RootDocument,
+	notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
@@ -62,5 +68,14 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<Scripts />
 			</body>
 		</html>
+	);
+}
+
+function NotFound() {
+	return (
+		<>
+			<p>Not Found</p>
+			<Link to="/">Go Home</Link>
+		</>
 	);
 }

@@ -10,18 +10,21 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
 	"sync/atomic"
 
 	"github.com/google/renameio/v2"
+	"github.com/scinca/Kosmos/internal/logger"
 )
 
 // Identity is the central struct that holds the certificate and its filepath
 type Identity struct {
 	cert         atomic.Pointer[tls.Certificate]
 	identityPath string
+	log          *slog.Logger
 }
 
 // PEM is used to avoid confusion between formats.
@@ -43,6 +46,7 @@ func (i *Identity) pending() string {
 func Load(basePath string) (*Identity, error) {
 	id := &Identity{
 		identityPath: filepath.Join(basePath, identityFile),
+		log:          logger.NewModuleLogger("identity"),
 	}
 
 	certificate, err := tls.LoadX509KeyPair(id.identityPath, id.identityPath)
@@ -60,6 +64,7 @@ func Load(basePath string) (*Identity, error) {
 // BeginEnrollment starts the enrollment process.
 // It creates a new private key and returns a certificate signing request.
 func (i *Identity) BeginEnrollment() (PEM, error) {
+	i.log.Info("begin enrollment")
 	if err := os.MkdirAll(filepath.Dir(i.identityPath), 0o700); err != nil {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
 	}
@@ -95,6 +100,7 @@ func (i *Identity) CompleteEnrollment(certPem PEM) error {
 	}
 
 	defer os.Remove(i.pending())
+	i.log.Info("enrollment complete")
 	return i.saveBundle(keyPEM, []byte(certPem))
 }
 
@@ -112,6 +118,7 @@ func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
 	if err := renameio.WriteFile(i.identityPath, slices.Concat(keyPem, certPem), permissions); err != nil {
 		return fmt.Errorf("error writing key: %w", err)
 	}
+	i.log.Info("saved identity", "path", i.identityPath)
 
 	i.cert.Store(&certificate)
 	return nil
