@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"os"
 	"time"
@@ -14,41 +13,51 @@ import (
 	"github.com/scinca/Kosmos/internal/version"
 )
 
-func init_logging() {
-	logger.Setup()
-	slog.Info("starting application", "version", version.Version)
+type application struct {
+	log *slog.Logger
+	cl  *transport.ApiClient
+	id  *identity.Identity
+}
+
+func start(ctx context.Context, dir string) *application {
+	app := &application{
+		log: logger.NewModuleLogger("application"),
+	}
+	app.log.Info("start", "version", version.Version)
+
+	return app
 }
 
 // runCycle is the main application loop
-func runCycle(ctx context.Context) {
-	ticker := time.NewTicker(1 * time.Second)
+func (a *application) runCycle(ctx context.Context) {
+	ticker := time.NewTicker(5 * time.Second)
 	for {
 		select {
 		case <-ctx.Done():
-			slog.Info("shutting down application")
+			a.log.Info("shutting down application")
 			return
 		case <-ticker.C:
-			fmt.Printf("Time: %s\n", time.Now().Format(time.RFC3339))
+			a.log.Info("running cycle")
 		}
 	}
 }
 
-func load_identity(ctx context.Context) *transport.ApiClient {
+func (a *application) load_identity(ctx context.Context) {
 	d := os.TempDir() //temporary
 	id, err := identity.Load(d)
 	if err != nil {
 		if errors.Is(err, identity.ErrNotEnrolled) {
 			csrPEM, err := id.BeginEnrollment()
 			if err != nil {
-				panic("err")
+				a.log.Error("begin enrollment failed", "error", err)
 			}
 			data, err := transport.SendCSR(ctx, csrPEM, "ABCDEF")
 			if err != nil {
-				slog.Error("error", "message", err)
+				a.log.Error("sending csr failed", "message", err)
 			}
 			id.CompleteEnrollment(data)
 		}
 
 	}
-	return transport.New(id, "http://localhost:3000")
+	a.cl = transport.New(id, "http://localhost:3000")
 }

@@ -5,14 +5,16 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+
+	"github.com/scinca/Kosmos/internal/logger"
 )
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	init_logging()
+	logger.Setup()
+	app := start(ctx, os.TempDir())
 
-	client := load_identity(ctx)
-	client.DoSth()
-	runCycle(ctx)
+	app.load_identity(ctx)
+	app.runCycle(ctx)
 }
