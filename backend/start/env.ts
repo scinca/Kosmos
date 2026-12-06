@@ -10,6 +10,7 @@
 */
 
 import { Env } from '@adonisjs/core/env'
+import * as c from "node:crypto"
 
 export default await Env.create(new URL('../', import.meta.url), {
   // Node
