@@ -9,7 +9,6 @@
 |
 */
 
-import * as c from "node:crypto";
 import { Env } from "@adonisjs/core/env";
 
 export default await Env.create(new URL("../", import.meta.url), {
@@ -28,4 +27,8 @@ export default await Env.create(new URL("../", import.meta.url), {
 
 	// Database
 	DB_DATABASE: Env.schema.string(),
+
+	// certs during dev mode
+	CA_CERT_PATH: Env.schema.string.optional(),
+	CA_KEY_PATH: Env.schema.string.optional(),
 });
