@@ -36,4 +36,13 @@ export default class CaService {
 		);
 		return { certPem, privateKey };
 	}
+
+	async isValidCsr(pem: string): Promise<boolean> {
+		try {
+			const csr = new x509.Pkcs10CertificateRequest(pem);
+			return csr.publicKey.algorithm.name === "Ed25519" && (await csr.verify());
+		} catch {
+			return false;
+		}
+	}
 }
