@@ -7,6 +7,7 @@ import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 const config = defineConfig({
+  server: { proxy: { "/api": "http://localhost:3333" } },
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),
