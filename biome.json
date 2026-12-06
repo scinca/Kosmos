@@ -9,11 +9,16 @@
 	"files": {
 		"ignoreUnknown": false,
 		"includes": [
-			"src/**",
-			"index.html",
-			"vite.config.ts",
-			"!src/routeTree.gen.ts",
-			"!src/styles.css"
+		  "frontend",
+			"backend",
+			"!frontend/dist",
+			"!frontend/.tanstack",
+			"!backend/ace.js",
+			"!backend/adonisrc.js",
+			"!backend/.adonisjs",
+			"!backend/bin",
+			"!backend/build",
+			"!frontend/src/routeTree.gen.ts"
 		]
 	},
 	"formatter": {
