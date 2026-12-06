@@ -18,4 +18,5 @@ export interface ApiDefinition {
       destroy: typeof routes['profile.access_tokens.destroy']
     }
   }
+  devices: typeof routes['devices']
 }

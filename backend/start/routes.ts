@@ -33,5 +33,12 @@ router
 			.prefix("account")
 			.as("profile")
 			.use(middleware.auth());
+
+		router.group(() => {
+			router
+				.post("enroll", [controllers.DeviceEnrollments, "store"])
+				.prefix("devices")
+				.as("devices");
+		});
 	})
 	.prefix("/api/v1");

@@ -43,6 +43,27 @@ export class AuthAccessTokenSchema extends BaseModel {
 	declare updatedAt: DateTime | null;
 }
 
+export class EnrollmentTokenSchema extends BaseModel {
+	static $columns = [
+		"createdAt",
+		"deviceId",
+		"id",
+		"tokenHash",
+		"updatedAt",
+	] as const;
+	$columns = EnrollmentTokenSchema.$columns;
+	@column.dateTime({ autoCreate: true })
+	declare createdAt: DateTime | null;
+	@column()
+	declare deviceId: string;
+	@column({ isPrimary: true })
+	declare id: number;
+	@column()
+	declare tokenHash: string;
+	@column.dateTime({ autoCreate: true, autoUpdate: true })
+	declare updatedAt: DateTime | null;
+}
+
 export class UserSchema extends BaseModel {
 	static $columns = [
 		"createdAt",
