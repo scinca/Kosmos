@@ -1,0 +1,41 @@
+{
+	"root": true,
+	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": [
+			"frontend/**",
+			"backend/**",
+			"!frontend/dist",
+			"!frontend/.tanstack",
+			"!backend/ace.js",
+			"!backend/adonisrc.js",
+			"!backend/.adonisjs",
+			"!backend/bin",
+			"!backend/tmp",
+			"!backend/build",
+			"!frontend/src/routeTree.gen.ts"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab"
+	},
+	"assist": { "actions": { "source": { "organizeImports": "on" } } },
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"preset": "recommended"
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double"
+		}
+	}
+}

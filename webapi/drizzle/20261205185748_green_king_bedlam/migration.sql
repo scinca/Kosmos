@@ -1,2 +1,0 @@
-ALTER TABLE "enrollmentTokens" ADD COLUMN "deviceId" uuid NOT NULL;--> statement-breakpoint
-ALTER TABLE "enrollmentTokens" ADD CONSTRAINT "enrollmentTokens_deviceId_tenants_id_fkey" FOREIGN KEY ("deviceId") REFERENCES "tenants"("id");

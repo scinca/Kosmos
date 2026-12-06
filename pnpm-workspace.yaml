@@ -1,0 +1,13 @@
+packages:
+  - "backend"
+  - "frontend"
+
+allowBuilds:
+  '@swc/core': true
+minimumReleaseAgeExclude:
+  - '@tanstack/react-router-devtools@1.167.5'
+  - '@tanstack/react-router@1.171.0'
+  - '@tanstack/router-core@1.172.0'
+  - '@tanstack/router-devtools-core@1.168.5'
+  - '@tanstack/router-generator@1.169.1'
+  - '@tanstack/router-plugin@1.170.1'
