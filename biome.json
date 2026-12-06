@@ -9,8 +9,8 @@
 	"files": {
 		"ignoreUnknown": false,
 		"includes": [
-			"frontend",
-			"backend",
+			"frontend/**",
+			"backend/**",
 			"!frontend/dist",
 			"!frontend/.tanstack",
 			"!backend/ace.js",
