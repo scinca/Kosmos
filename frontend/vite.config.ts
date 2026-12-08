@@ -1,16 +1,18 @@
-import { devtools } from "@tanstack/devtools-vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import viteReact from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-const config = defineConfig({
-	server: { proxy: { "/api": "http://localhost:3333" } },
-	resolve: { tsconfigPaths: true },
+// https://vite.dev/config/
+export default defineConfig({
 	plugins: [
-		devtools(),
-		tanstackRouter({ target: "react", autoCodeSplitting: true }),
-		viteReact(),
+		// Please make sure that '@tanstack/router-plugin' is passed before '@vitejs/plugin-react'
+		tanstackRouter({
+			target: "react",
+			autoCodeSplitting: true,
+		}),
+		react(),
 	],
+	resolve: {
+		tsconfigPaths: true,
+	},
 });
-
-export default config;

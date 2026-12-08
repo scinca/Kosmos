@@ -18,5 +18,9 @@ export interface ApiDefinition {
       destroy: typeof routes['profile.access_tokens.destroy']
     }
   }
-  devices: typeof routes['devices']
+  devices: {
+    deviceEnrollments: {
+      enroll: typeof routes['devices.device_enrollments.enroll']
+    }
+  }
 }

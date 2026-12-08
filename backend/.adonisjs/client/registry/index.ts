@@ -32,11 +32,11 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"logout"]],
     types: placeholder as Registry['profile.access_tokens.destroy']['types'],
   },
-  'devices': {
+  'devices.device_enrollments.enroll': {
     methods: ["POST"],
     pattern: '/api/v1/devices/enroll',
     tokens: [[0,"api"],[0,"v1"],[0,"devices"],[0,"enroll"]],
-    types: placeholder as Registry['devices']['types'],
+    types: placeholder as Registry['devices.device_enrollments.enroll']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

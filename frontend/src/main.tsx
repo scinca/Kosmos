@@ -1,12 +1,32 @@
-import { RouterProvider } from "@tanstack/react-router";
-import ReactDOM from "react-dom/client";
-import { getRouter } from "./router";
+import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "@mantine/core/styles.css";
+import { MantineProvider } from "@mantine/core";
 
-const router = getRouter();
+// Import the generated route tree
+import { routeTree } from "./routeTree.gen";
+import theme from "./theme";
 
-const rootElement = document.getElementById("app")!;
+// Create a new router instance
+const router = createRouter({ routeTree });
 
-if (!rootElement.innerHTML) {
-	const root = ReactDOM.createRoot(rootElement);
-	root.render(<RouterProvider router={router} />);
+// Register the router instance for type safety
+declare module "@tanstack/react-router" {
+	interface Register {
+		router: typeof router;
+	}
+}
+
+// Render the app
+const rootElement = document.getElementById("root");
+if (rootElement && !rootElement.innerHTML) {
+	const root = createRoot(rootElement);
+	root.render(
+		<StrictMode>
+			<MantineProvider theme={theme}>
+				<RouterProvider router={router} />
+			</MantineProvider>
+		</StrictMode>,
+	);
 }
