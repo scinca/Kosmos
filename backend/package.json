@@ -45,7 +45,7 @@
 		"@types/node": "~26.6.11",
 		"hot-hook": "^1.1.0",
 		"pino-pretty": "^13.2.0",
-		"typescript": "^6.0.3",
+		"typescript": "^7.0.2",
 		"youch": "^4.1.1"
 	},
 	"dependencies": {
