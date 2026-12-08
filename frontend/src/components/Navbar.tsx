@@ -10,9 +10,9 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { icon: HouseIcon, label: "Home", to: "/" },
-	{icon: DevicesIcon, label: "Devices", to: "/devices"},
-  { icon: GearSixIcon, label: "Settings", to: "/settings" },
+	{ icon: HouseIcon, label: "Home", to: "/" },
+	{ icon: DevicesIcon, label: "Devices", to: "/devices" },
+	{ icon: GearSixIcon, label: "Settings", to: "/settings" },
 ];
 
 export function Navbar({ open }: { open: boolean }) {
