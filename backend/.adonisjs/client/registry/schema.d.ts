@@ -60,7 +60,7 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/access_tokens_controller').default['destroy']>>>
     }
   }
-  'devices': {
+  'devices.device_enrollments.enroll': {
     methods: ["POST"]
     pattern: '/api/v1/devices/enroll'
     types: {
@@ -68,9 +68,9 @@ export interface Registry {
       paramsTuple: []
       params: {}
       query: ExtractQuery<InferInput<(typeof import('#validators/enrollment').enrollDeviceValidator)>>
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/device_enrollments_controller').default['store']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/device_enrollments_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/device_enrollments_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/device_enrollments_controller').default['enroll']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/device_enrollments_controller').default['enroll']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/device_enrollments_controller').default['enroll']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
 }
