@@ -35,10 +35,10 @@ router
 			.use(middleware.auth());
 
 		router.group(() => {
-			router
-				.post("enroll", [controllers.DeviceEnrollments, "store"])
-				.prefix("devices")
-				.as("devices");
-		});
+      router.post("enroll", [controllers.DeviceEnrollments, "enroll"]);
+      router.post("init", [controllers.DeviceEnrollments, "init"])
+
+		}).prefix("devices")
+		.as("devices");;
 	})
 	.prefix("/api/v1");
