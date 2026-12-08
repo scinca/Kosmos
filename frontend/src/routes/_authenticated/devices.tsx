@@ -1,9 +1,17 @@
-import { createFileRoute } from '@tanstack/react-router'
+import DeviceTable from "@components/DeviceTable";
+import { Group, Title } from "@mantine/core";
+import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute('/_authenticated/devices')({
-  component: RouteComponent,
-})
+export const Route = createFileRoute("/_authenticated/devices")({
+	component: RouteComponent,
+});
 
 function RouteComponent() {
-  return <div>Hello Devices</div>
+	return (
+		<>
+			<Title order={1}>Devices</Title>
+			<Group></Group>
+			<DeviceTable />
+		</>
+	);
 }
