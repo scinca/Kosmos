@@ -1,6 +1,6 @@
 import { NavLink, Stack, Tooltip } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
-import { GearSixIcon, HouseIcon } from "@phosphor-icons/react";
+import { GearSixIcon, HouseIcon, DevicesIcon } from "@phosphor-icons/react";
 import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
 
 interface NavItem {
@@ -10,8 +10,9 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-	{ icon: HouseIcon, label: "Home", to: "/" },
-	{ icon: GearSixIcon, label: "Settings", to: "/settings" },
+  { icon: HouseIcon, label: "Home", to: "/" },
+	{icon: DevicesIcon, label: "Devices", to: "/devices"},
+  { icon: GearSixIcon, label: "Settings", to: "/settings" },
 ];
 
 export function Navbar({ open }: { open: boolean }) {
