@@ -12,7 +12,7 @@ export default class DeviceEnrollmentsController {
 		protected tokens: EnrollmentTokenService,
 	) {}
 
-	async store({ request, response }: HttpContext) {
+	async enroll({ request, response }: HttpContext) {
 		const token = request
 			.header("authorization")
 			?.match(/^Bearer\s+(\S+)$/i)?.[1];

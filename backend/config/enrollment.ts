@@ -1,3 +1,3 @@
 export default {
-	tokenTTL: 86_400
+	tokenTTL: 86_400,
 };
