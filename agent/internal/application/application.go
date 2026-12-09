@@ -81,7 +81,10 @@ func (a *Application) loadIdentity(ctx context.Context, d string) error {
 		return err
 	}
 
-	a.id.CompleteEnrollment(data)
+	if err := a.id.CompleteEnrollment(data); err != nil {
+		a.log.Error("complete enrollment failed", "error", err)
+		return err
+	}
 
 	return nil
 }
