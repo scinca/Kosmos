@@ -15,6 +15,7 @@ import (
 )
 
 var enrollmentToken = flag.String("token", "", "A token it will only be used for enrollment")
+var ErrEnrollmentImpossible = errors.New("enrollment impossible")
 
 // application is the central struct that contains all the "fields" that need to persist throughout the applications lifetime
 type application struct {
@@ -29,7 +30,10 @@ func newApplication(ctx context.Context, dir string) *application {
 	}
 	app.log.Info("starting", "version", version.Version)
 
-	app.loadIdentity(ctx, dir) // sets the id field
+	if err := app.loadIdentity(ctx, dir); err != nil {
+		os.Exit(1) // it is not possible to recover from this error. loadIdentity internally logs this error.
+
+	}
 
 	app.cl = transport.New(app.id, "http://localhost:3000")
 	return app
@@ -49,33 +53,36 @@ func (a *application) run(ctx context.Context) {
 	}
 }
 
-func (a *application) loadIdentity(ctx context.Context, d string) {
+func (a *application) loadIdentity(ctx context.Context, d string) error {
 	id, err := identity.Load(d)
 	a.id = id
-
-	if err != nil {
-		if !errors.Is(err, identity.ErrNotEnrolled) {
-			a.log.Error("an error occured while loading", "error", err)
-			os.Exit(1)
-		}
-
-		if enrollmentToken == nil || *enrollmentToken == "" {
-			a.log.Error("client is not enrolled but a token wasn't provided")
-			os.Exit(1)
-		}
-
-		csrPEM, err := a.id.BeginEnrollment()
-		if err != nil {
-			a.log.Error("begin enrollment failed", "error", err)
-			os.Exit(1)
-		}
-
-		data, err := transport.SendCSR(ctx, csrPEM, *enrollmentToken)
-		if err != nil {
-			a.log.Error("sending csr failed", "message", err)
-			os.Exit(1)
-		}
-
-		a.id.CompleteEnrollment(data)
+	if err == nil {
+		return nil
 	}
+
+	if !errors.Is(err, identity.ErrNotEnrolled) {
+		a.log.Error("an error occured while loading", "error", err)
+		return err
+	}
+
+	if enrollmentToken == nil || *enrollmentToken == "" {
+		a.log.Error("client is not enrolled but a token wasn't provided")
+		return ErrEnrollmentImpossible
+	}
+
+	csrPEM, err := a.id.BeginEnrollment()
+	if err != nil {
+		a.log.Error("begin enrollment failed", "error", err)
+		return err
+	}
+
+	data, err := transport.SendCSR(ctx, csrPEM, *enrollmentToken)
+	if err != nil {
+		a.log.Error("sending csr failed", "message", err)
+		return err
+	}
+
+	a.id.CompleteEnrollment(data)
+
+	return nil
 }
