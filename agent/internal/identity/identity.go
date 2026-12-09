@@ -27,7 +27,7 @@ type Identity struct {
 	log          *slog.Logger
 }
 
-// PEM is used to avoid confusion between formats.
+// PEM is a strong type used to avoid confusion between formats.
 type PEM []byte
 
 var ErrNotEnrolled = errors.New("The agent is not enrolled")
