@@ -1,8 +1,8 @@
 import { Button, Group, Title } from "@mantine/core";
-import { createFileRoute } from "@tanstack/react-router";
-import DeviceTable from "@/components/Table/DeviceTable";
-import { z } from "zod";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import DeviceTable from "@/components/Table/DeviceTable";
 
 const searchSchema = z.object({
 	page: z.number().int().min(0).catch(0),
