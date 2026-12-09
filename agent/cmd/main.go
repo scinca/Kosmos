@@ -8,6 +8,7 @@ import (
 	"syscall"
 
 	"github.com/scinca/Kosmos/internal/logger"
+	"github.com/scinca/Kosmos/internal/version"
 )
 
 func main() {
@@ -16,6 +17,10 @@ func main() {
 	logger.Setup()
 
 	flag.Parse()
+	if !(os.Geteuid() == 0 && version.Version != "dev") {
+		logger.NewModuleLogger("main").Error("agent must run as root")
+		os.Exit(1)
+	}
 
 	dir := os.TempDir()
 	app := newApplication(ctx, dir)
