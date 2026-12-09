@@ -1,6 +1,6 @@
 import { NavLink, Stack, Tooltip } from "@mantine/core";
 import type { Icon } from "@phosphor-icons/react";
-import { GearSixIcon, HouseIcon, DevicesIcon } from "@phosphor-icons/react";
+import { DevicesIcon, GearSixIcon, HouseIcon } from "@phosphor-icons/react";
 import { Link, type LinkProps, useMatchRoute } from "@tanstack/react-router";
 
 interface NavItem {

@@ -1,15 +1,16 @@
 import { ActionIcon, Checkbox, Menu, Table } from "@mantine/core";
+import { DotsThreeVerticalIcon, TrashIcon } from "@phosphor-icons/react";
 import {
+	type ColumnDef,
 	createPaginatedRowModel,
 	rowPaginationFeature,
 	tableFeatures,
 	useTable,
-	type ColumnDef,
 } from "@tanstack/react-table";
-import { DotsThreeVerticalIcon, TrashIcon } from "@phosphor-icons/react";
 import type { Device } from "@/types/device";
-import { StatusBadge } from "./StatusBadge";
 import { mockData } from "./dummy";
+import { QuickActions } from "./QuickActions";
+import { StatusBadge } from "./StatusBadge";
 
 const features = tableFeatures({
 	rowPaginationFeature,
@@ -46,7 +47,7 @@ const columns: ColumnDef<typeof features, Device>[] = [
 	{
 		id: "actions",
 		header: "Quick actions",
-		cell: () => <QuickOptions />,
+		cell: () => <QuickActions />,
 	},
 ];
 
@@ -90,27 +91,5 @@ export default function DeviceTable() {
 				))}
 			</Table.Tbody>
 		</Table>
-	);
-}
-
-function QuickOptions() {
-	return (
-		<Menu shadow="md" width={200}>
-			<Menu.Target>
-				<ActionIcon variant="default">
-					<DotsThreeVerticalIcon />
-				</ActionIcon>
-			</Menu.Target>
-			<Menu.Dropdown>
-				<Menu.Label>Quick Actions</Menu.Label>
-				<Menu.Item>Test</Menu.Item>
-
-				<Menu.Divider />
-				<Menu.Label>Danger Zone</Menu.Label>
-				<Menu.Item color="red" leftSection={<TrashIcon size={14} />}>
-					Delete
-				</Menu.Item>
-			</Menu.Dropdown>
-		</Menu>
 	);
 }

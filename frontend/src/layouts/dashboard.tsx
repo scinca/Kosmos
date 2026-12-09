@@ -1,8 +1,8 @@
+import { Navbar } from "@components/Navbar";
 import { ActionIcon, AppShell, Divider, Group, Title } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { SidebarSimpleIcon } from "@phosphor-icons/react";
 import { Outlet } from "@tanstack/react-router";
-import { Navbar } from "@components/Navbar";
 
 export function DashboardLayout() {
 	const [open, { toggle }] = useDisclosure(true);

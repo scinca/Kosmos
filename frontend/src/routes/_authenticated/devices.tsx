@@ -1,6 +1,6 @@
-import DeviceTable from "@/components/Table/DeviceTable";
 import { Group, Title } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
+import DeviceTable from "@/components/Table/DeviceTable";
 
 export const Route = createFileRoute("/_authenticated/devices")({
 	component: RouteComponent,
