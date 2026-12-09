@@ -1,4 +1,4 @@
-import DeviceTable from "@components/DeviceTable";
+import DeviceTable from "@/components/Table/DeviceTable";
 import { Group, Title } from "@mantine/core";
 import { createFileRoute } from "@tanstack/react-router";
 

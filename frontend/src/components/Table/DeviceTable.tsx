@@ -1,8 +1,8 @@
-import { ActionIcon, Badge, Checkbox, Menu, Table } from "@mantine/core";
-import { type MantineColor } from "@mantine/core";
+import { ActionIcon, Checkbox, Menu, Table } from "@mantine/core";
+import { StatusBadge, type Status } from "./StatusBadge";
 import { DotsThreeVerticalIcon, TrashIcon } from "@phosphor-icons/react";
 
-interface RowData {
+export interface RowData {
 	Id: string;
 	Name: string;
 	Status: Status;
@@ -49,23 +49,6 @@ export default function DeviceTable() {
 		</Table>
 	);
 }
-
-type Status = "Offline" | "Healthy" | "Needs attention";
-
-const StatusColor: Record<Status, MantineColor> = {
-	Offline: "gray",
-	Healthy: "green",
-	"Needs attention": "orange",
-};
-
-function StatusBadge({ status }: { status: Status }) {
-	return (
-		<Badge color={StatusColor[status]} variant="light" radius="sm">
-			{status}
-		</Badge>
-	);
-}
-
 function getRowData(): RowData[] {
 	return [
 		{
