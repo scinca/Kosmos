@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"flag"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
 
+	"github.com/scinca/Kosmos/internal/application"
 	"github.com/scinca/Kosmos/internal/logger"
 	"github.com/scinca/Kosmos/internal/version"
 )
@@ -17,12 +19,18 @@ func main() {
 	logger.Setup()
 
 	flag.Parse()
+
 	if version.Version != "dev" && os.Geteuid() != 0 {
-		logger.NewModuleLogger("main").Error("agent must run as root")
+		slog.Default().Error("agent must run as root")
 		os.Exit(1)
 	}
 
 	dir := os.TempDir()
-	app := newApplication(ctx, dir)
-	app.run(ctx)
+	app, err := application.New(ctx, dir)
+	if err != nil {
+		slog.Default().Error("setup failed", "error", err)
+		os.Exit(1)
+	}
+
+	app.Run(ctx)
 }

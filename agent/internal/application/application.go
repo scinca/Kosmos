@@ -1,11 +1,10 @@
-package main
+package application
 
 import (
 	"context"
 	"errors"
 	"flag"
 	"log/slog"
-	"os"
 	"time"
 
 	"github.com/scinca/Kosmos/internal/identity"
@@ -18,29 +17,29 @@ var enrollmentToken = flag.String("token", "", "A token it will only be used for
 var ErrEnrollmentImpossible = errors.New("enrollment impossible")
 
 // application is the central struct that contains all the "fields" that need to persist throughout the applications lifetime
-type application struct {
+type Application struct {
 	log *slog.Logger
 	cl  *transport.ApiClient
 	id  *identity.Identity
 }
 
-func newApplication(ctx context.Context, dir string) *application {
-	app := &application{
+func New(ctx context.Context, dir string) (*Application, error) {
+	app := &Application{
 		log: logger.NewModuleLogger("application"),
 	}
 	app.log.Info("starting", "version", version.Version)
 
 	if err := app.loadIdentity(ctx, dir); err != nil {
-		os.Exit(1) // it is not possible to recover from this error. loadIdentity internally logs this error.
+		return app, err
 
 	}
 
 	app.cl = transport.New(app.id, "http://localhost:3000")
-	return app
+	return app, nil
 }
 
 // run is the main application loop
-func (a *application) run(ctx context.Context) {
+func (a *Application) Run(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	for {
 		select {
@@ -53,7 +52,7 @@ func (a *application) run(ctx context.Context) {
 	}
 }
 
-func (a *application) loadIdentity(ctx context.Context, d string) error {
+func (a *Application) loadIdentity(ctx context.Context, d string) error {
 	id, err := identity.Load(d)
 	a.id = id
 	if err == nil {

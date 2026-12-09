@@ -1,4 +1,4 @@
-package main
+package application
 
 import (
 	"context"
@@ -9,7 +9,7 @@ import (
 )
 
 func TestEnrollment_WithoutToken(t *testing.T) {
-	app := application{
+	app := Application{
 		log: logger.NewModuleLogger("application test"),
 	}
 	err := app.loadIdentity(context.Background(), t.TempDir())
