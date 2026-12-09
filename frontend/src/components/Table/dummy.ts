@@ -1,6 +1,6 @@
-import { type RowData } from "@tanstack/react-table";
+import type { Device } from "@/types/device";
 
-export const mockData: RowData[] = [
+export const mockData: Device[] = [
 	{ Id: "01a05d05-4f4b-7893-923f-0824128b2f33", Name: "DUB-WS-149-001", Status: "Healthy", OSVersion: "SUSE Linux Enterprise Desktop 15 SP6", CurrentUser: "Olivia Edwards" },
 	{ Id: "01a0668f-5750-76b1-af03-675a1600a35a", Name: "LON-WS-138-002", Status: "Healthy", OSVersion: "Red Hat Enterprise Linux 9.4", CurrentUser: "James Bailey" },
 	{ Id: "01a06839-d54d-7f28-9fb1-7c2390c192cf", Name: "VIE-WS-946-003", Status: "Healthy", OSVersion: "Ubuntu 24.04 LTS", CurrentUser: "Christopher Morgan" },
