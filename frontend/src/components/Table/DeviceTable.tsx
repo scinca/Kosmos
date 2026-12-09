@@ -1,41 +1,91 @@
 import { ActionIcon, Checkbox, Menu, Table } from "@mantine/core";
-import { StatusBadge } from "./StatusBadge";
+import {
+	createPaginatedRowModel,
+	rowPaginationFeature,
+	tableFeatures,
+	useTable,
+	type ColumnDef,
+} from "@tanstack/react-table";
 import { DotsThreeVerticalIcon, TrashIcon } from "@phosphor-icons/react";
+import type { Device } from "@/types/device";
+import { StatusBadge } from "./StatusBadge";
 import { mockData } from "./dummy";
 
+const features = tableFeatures({
+	rowPaginationFeature,
+	paginatedRowModel: createPaginatedRowModel(),
+});
+
+const columns: ColumnDef<typeof features, Device>[] = [
+	{
+		id: "selection",
+		header: () => <Checkbox label="Select all" />,
+		cell: () => <Checkbox />,
+	},
+	{
+		accessorKey: "Id",
+		header: "Id",
+	},
+	{
+		accessorKey: "Name",
+		header: "Name",
+	},
+	{
+		accessorKey: "Status",
+		header: "Status",
+		cell: ({ row }) => <StatusBadge status={row.original.Status} />,
+	},
+	{
+		accessorKey: "OSVersion",
+		header: "OS/Version",
+	},
+	{
+		accessorKey: "CurrentUser",
+		header: "Current User",
+	},
+	{
+		id: "actions",
+		header: "Quick actions",
+		cell: () => <QuickOptions />,
+	},
+];
+
 export default function DeviceTable() {
-	const rows = mockData;
+	const table = useTable({
+		features,
+		columns,
+		data: mockData,
+		initialState: {
+			pagination: {
+				pageIndex: 0,
+				pageSize: 10,
+			},
+		},
+	});
+
 	return (
 		<Table>
 			<Table.Thead>
-				<Table.Tr>
-					<Table.Th>
-						<Checkbox label="Select all" />
-					</Table.Th>
-					<Table.Th>Id</Table.Th>
-					<Table.Th>Name</Table.Th>
-					<Table.Th>Status</Table.Th>
-					<Table.Th>OS/Version</Table.Th>
-					<Table.Th>Current User</Table.Th>
-					<Table.Th>Quick actions</Table.Th>
-				</Table.Tr>
+				{table.getHeaderGroups().map((headerGroup) => (
+					<Table.Tr key={headerGroup.id}>
+						{headerGroup.headers.map((header) => (
+							<Table.Th key={header.id} colSpan={header.colSpan}>
+								{header.isPlaceholder ? null : (
+									<table.FlexRender header={header} />
+								)}
+							</Table.Th>
+						))}
+					</Table.Tr>
+				))}
 			</Table.Thead>
 			<Table.Tbody>
-				{rows.map((item) => (
-					<Table.Tr key={item.Id}>
-						<Table.Td>
-							<Checkbox />
-						</Table.Td>
-						<Table.Td>{item.Id}</Table.Td>
-						<Table.Td>{item.Name}</Table.Td>
-						<Table.Td>
-							<StatusBadge status={item.Status} />
-						</Table.Td>
-						<Table.Td>{item.OSVersion}</Table.Td>
-						<Table.Td>{item.CurrentUser}</Table.Td>
-						<Table.Td>
-							<QuickOptions />
-						</Table.Td>
+				{table.getRowModel().rows.map((row) => (
+					<Table.Tr key={row.id}>
+						{row.getAllCells().map((cell) => (
+							<Table.Td key={cell.id}>
+								<table.FlexRender cell={cell} />
+							</Table.Td>
+						))}
 					</Table.Tr>
 				))}
 			</Table.Tbody>
