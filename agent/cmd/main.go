@@ -17,7 +17,7 @@ func main() {
 	logger.Setup()
 
 	flag.Parse()
-	if !(os.Geteuid() == 0 && version.Version != "dev") {
+	if version.Version != "dev" && os.Geteuid() != 0 {
 		logger.NewModuleLogger("main").Error("agent must run as root")
 		os.Exit(1)
 	}
