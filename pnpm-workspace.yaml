@@ -14,6 +14,8 @@ minimumReleaseAgeExclude:
 permissions:
   '@tanstack/react-router':
     skills: true
+  '@tanstack/react-table':
+    skills: [getting-started, table-state]
   '@tanstack/router-plugin':
     skills: true
 skills:
