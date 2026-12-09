@@ -1,9 +1,10 @@
 import { ActionIcon, Checkbox, Menu, Table } from "@mantine/core";
 import { StatusBadge, type Status } from "./StatusBadge";
 import { DotsThreeVerticalIcon, TrashIcon } from "@phosphor-icons/react";
+import { mockData } from "./dummy";
 
 export interface RowData {
-	Id: string;
+	Id: string; // uuid v7
 	Name: string;
 	Status: Status;
 	OSVersion: string;
@@ -50,15 +51,7 @@ export default function DeviceTable() {
 	);
 }
 function getRowData(): RowData[] {
-	return [
-		{
-			Id: "1",
-			Name: "ThinkPad T410",
-			Status: "Offline",
-			OSVersion: "Debian 13",
-			CurrentUser: "-",
-		},
-	];
+	return mockData as RowData[] // temporary
 }
 
 function QuickOptions() {
