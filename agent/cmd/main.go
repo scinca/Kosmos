@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"os"
 	"os/signal"
 	"syscall"
@@ -13,6 +14,10 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	logger.Setup()
-	app := start(ctx, os.TempDir())
-	app.runCycle(ctx)
+
+	flag.Parse()
+
+	dir := os.TempDir()
+	app := newApplication(ctx, dir)
+	app.run(ctx)
 }
