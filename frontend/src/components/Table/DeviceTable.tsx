@@ -1,5 +1,4 @@
-import { ActionIcon, Checkbox, Menu, Table } from "@mantine/core";
-import { DotsThreeVerticalIcon, TrashIcon } from "@phosphor-icons/react";
+import { Checkbox, Table } from "@mantine/core";
 import {
 	type ColumnDef,
 	createPaginatedRowModel,
