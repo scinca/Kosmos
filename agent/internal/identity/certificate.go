@@ -3,13 +3,25 @@ package identity
 import (
 	"crypto/tls"
 	"crypto/x509"
+	"errors"
 	"fmt"
 	"time"
 )
 
 // used by transport
-func (i *Identity) GetClientCertificate(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
-	return i.cert.Load(), nil // possibly add error handling back in.
+func (i *Identity) GetClientCertificate(ri *tls.CertificateRequestInfo) (*tls.Certificate, error) {
+	cert := i.cert.Load()
+	if cert == nil {
+		i.log.Error("certificate loading failed")
+		return nil, errors.New("certificate was nil")
+	}
+
+	if err := ri.SupportsCertificate(cert); err != nil {
+		i.log.Error("certificate is not supported", "error", err)
+		return nil, err
+	}
+
+	return cert, nil
 }
 
 // validateLeaf checks if a leaf is valid before writing to disk.
