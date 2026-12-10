@@ -152,6 +152,10 @@ func keyToPem(key crypto.PrivateKey) ([]byte, error) {
 }
 
 func validateLeaf(leaf *x509.Certificate, now time.Time) error {
+	if leaf == nil {
+		return fmt.Errorf("certificate was nil")
+	}
+
 	if now.Add(clockSkew).Before(leaf.NotBefore) {
 		return fmt.Errorf("certificate not valid until %s", leaf.NotBefore)
 	}
