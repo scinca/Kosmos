@@ -82,7 +82,7 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 	}
 
 	keyPEM, err := keyToPem(key)
-	if err != nil {
+	if err != nil || keyPEM == nil {
 		return nil, fmt.Errorf("bad key: %w", err)
 	}
 

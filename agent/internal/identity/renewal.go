@@ -16,7 +16,7 @@ func (i *Identity) NeedsRenewal() bool {
 func (i *Identity) Renew(certPem PEM) error {
 	i.log.Info("starting certificate renewal")
 	keyPem, err := keyToPem(i.cert.Load().PrivateKey)
-	if err != nil {
+	if err != nil || keyPem == nil {
 		return err
 	}
 
