@@ -1,6 +1,6 @@
 # Backend
 
-This directory contains the Kosmos HTTP API, built with AdonisJS, TypeScript, VineJS, and Drizzle ORM. Lucid remains temporarily available for integrations that still depend on Adonis auth and sessions.
+This directory contains the Kosmos HTTP API, built with AdonisJS, TypeScript, VineJS, and Drizzle ORM.
 
 ## Conventions
 
