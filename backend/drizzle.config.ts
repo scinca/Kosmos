@@ -10,7 +10,7 @@ if (existsSync(envFile)) loadEnvFile(envFile);
 export default defineConfig({
 	dialect: "sqlite",
 	schema: "./database/drizzle_schema.ts",
-	out: "./database/drizzle",
+	out: "./database/migrations",
 	dbCredentials: {
 		url: resolve(
 			"./tmp",
