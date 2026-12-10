@@ -28,6 +28,7 @@ jobs:
 
       - name: Go vet
         run: go vet ./...
+        working-directory: agent
       - name: Run Go tests
         run: go test -race ./...
         working-directory: agent
