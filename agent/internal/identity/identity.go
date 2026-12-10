@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sync/atomic"
+	"time"
 
 	"github.com/google/renameio/v2"
 	"github.com/scinca/Kosmos/internal/logger"
@@ -35,6 +36,7 @@ var ErrNotEnrolled = errors.New("The agent is not enrolled")
 const identityFile string = "identity.pem"
 const pendingKeyFile string = "pending.pem"
 const permissions os.FileMode = 0o600
+const clockSkew = 5 * time.Minute // can probably be tighter window.
 
 // pending builds the filepath for the pending file.
 func (i *Identity) pending() string {
@@ -73,7 +75,7 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 
 	_, key, err := ed25519.GenerateKey(nil)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to generate key: %w", err)
+		return nil, fmt.Errorf("failed to generate key: %w", err)
 	}
 
 	csrDER, err := x509.CreateCertificateRequest(rand.Reader, &x509.CertificateRequest{}, key)
@@ -127,8 +129,12 @@ func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
 		return fmt.Errorf("Pending key does not match: %w", err)
 	}
 
+	if err := validateLeaf(certificate.Leaf, time.Now()); err != nil {
+		return fmt.Errorf("certificate rejected: %w", err)
+	}
+
 	if err := renameio.WriteFile(i.identityPath, slices.Concat(keyPem, certPem), permissions); err != nil {
-		return fmt.Errorf("error writing identity: %w", err)
+		return fmt.Errorf("error writing identity to disk: %w", err)
 	}
 
 	i.cert.Store(&certificate)
@@ -143,4 +149,16 @@ func keyToPem(key crypto.PrivateKey) ([]byte, error) {
 		return nil, err
 	}
 	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), nil
+}
+
+func validateLeaf(leaf *x509.Certificate, now time.Time) error {
+	if now.Add(clockSkew).Before(leaf.NotBefore) {
+		return fmt.Errorf("certificate not valid until %s", leaf.NotBefore)
+	}
+
+	if now.After(leaf.NotAfter) {
+		return fmt.Errorf("certificate expired at %s", leaf.NotAfter)
+	}
+
+	return nil
 }
