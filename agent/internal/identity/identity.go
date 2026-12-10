@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"slices"
 	"sync/atomic"
+	"time"
 
 	"github.com/google/renameio/v2"
 	"github.com/scinca/Kosmos/internal/logger"
@@ -27,7 +28,7 @@ type Identity struct {
 	log          *slog.Logger
 }
 
-// PEM is used to avoid confusion between formats.
+// PEM is a strong type used to avoid confusion between formats.
 type PEM []byte
 
 var ErrNotEnrolled = errors.New("The agent is not enrolled")
@@ -35,6 +36,7 @@ var ErrNotEnrolled = errors.New("The agent is not enrolled")
 const identityFile string = "identity.pem"
 const pendingKeyFile string = "pending.pem"
 const permissions os.FileMode = 0o600
+const clockSkew = 5 * time.Minute // can probably be tighter window.
 
 // pending builds the filepath for the pending file.
 func (i *Identity) pending() string {
@@ -42,7 +44,9 @@ func (i *Identity) pending() string {
 }
 
 // Load is the "constructor" for identity.
-// It creates a new identity and loads the certificate from disk
+// It creates a new identity and loads the certificate from disk.
+// If the error is that the app wasn't enrolled it still returns a valid identity so that the application can begin enrollment.
+// On any other error the *Identity will be nil. This is an irrecoverable error.
 func Load(basePath string) (*Identity, error) {
 	id := &Identity{
 		identityPath: filepath.Join(basePath, identityFile),
@@ -54,7 +58,7 @@ func Load(basePath string) (*Identity, error) {
 		if errors.Is(err, fs.ErrNotExist) { // if the files dont exist, still return id because enrollment depends on it.
 			return id, ErrNotEnrolled
 		}
-		return id, fmt.Errorf("Bad data: %w", err)
+		return nil, fmt.Errorf("Bad data: %w", err)
 	}
 
 	id.cert.Store(&certificate)
@@ -71,7 +75,7 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 
 	_, key, err := ed25519.GenerateKey(nil)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to generate key: %w", err)
+		return nil, fmt.Errorf("failed to generate key: %w", err)
 	}
 
 	csrDER, err := x509.CreateCertificateRequest(rand.Reader, &x509.CertificateRequest{}, key)
@@ -85,10 +89,15 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 	}
 
 	if err := renameio.WriteFile(i.pending(), keyPEM, permissions); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("file write failed: %w", err)
 	}
 
-	return PEM(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})), nil
+	csrPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})
+	if csrPEM == nil {
+		return nil, fmt.Errorf("encoding failed")
+	}
+
+	return PEM(csrPEM), nil
 }
 
 // CompleteEnrollment needs the signed certificate in PEM format and saves it to disk.
@@ -99,28 +108,39 @@ func (i *Identity) CompleteEnrollment(certPem PEM) error {
 		return fmt.Errorf("could not read file with pending key: %w", err)
 	}
 
-	defer os.Remove(i.pending())
+	if err := i.saveBundle(keyPEM, []byte(certPem)); err != nil {
+		return fmt.Errorf("saving bundle failed: %w", err)
+	}
+
+	// It doesn't really matter if os.Remove fails
+	// since the pending file is in a root owned directory with 0o600 permissions.
+	// Handle error anyways so linter doesn't complain.
+	if err := os.Remove(i.pending()); err != nil {
+		i.log.Info("error removing the pending file after successful enrollment.", "error", err)
+	}
+
 	i.log.Info("enrollment complete")
-	return i.saveBundle(keyPEM, []byte(certPem))
+	return nil
 }
 
-// used by transport
-func (i *Identity) GetClientCertificate(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
-	return i.cert.Load(), nil // possibly add error handling back in.
-}
-
+// saveBundle validates a key and certificate pair and saves them to disk.
 func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
 	certificate, err := tls.X509KeyPair(certPem, keyPem)
 	if err != nil {
 		return fmt.Errorf("Pending key does not match: %w", err)
 	}
 
-	if err := renameio.WriteFile(i.identityPath, slices.Concat(keyPem, certPem), permissions); err != nil {
-		return fmt.Errorf("error writing key: %w", err)
+	if err := validateLeaf(certificate.Leaf, time.Now()); err != nil {
+		return fmt.Errorf("certificate rejected: %w", err)
 	}
-	i.log.Info("saved identity", "path", i.identityPath)
+
+	if err := renameio.WriteFile(i.identityPath, slices.Concat(keyPem, certPem), permissions); err != nil {
+		return fmt.Errorf("error writing identity to disk: %w", err)
+	}
 
 	i.cert.Store(&certificate)
+	i.log.Info("saved identity", "path", i.identityPath)
+
 	return nil
 }
 
@@ -129,5 +149,11 @@ func keyToPem(key crypto.PrivateKey) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), nil
+
+	keyPem := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
+	if keyPem == nil {
+		return nil, errors.New("encoding failed.") // this shouldn't happen but the check is cheap.
+	}
+
+	return keyPem, nil
 }

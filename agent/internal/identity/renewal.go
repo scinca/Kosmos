@@ -1,6 +1,7 @@
 package identity
 
 import (
+	"errors"
 	"time"
 )
 
@@ -15,10 +16,19 @@ func (i *Identity) NeedsRenewal() bool {
 // It internally validates it and writes to disk
 func (i *Identity) Renew(certPem PEM) error {
 	i.log.Info("starting certificate renewal")
-	keyPem, err := keyToPem(i.cert.Load().PrivateKey)
+
+	cert := i.cert.Load()
+	if cert == nil {
+		return errors.New("certificate is nil")
+	}
+
+	keyPem, err := keyToPem(cert.PrivateKey)
 	if err != nil {
 		return err
 	}
-
-	return i.saveBundle(keyPem, []byte(certPem))
+	if err := i.saveBundle(keyPem, []byte(certPem)); err != nil {
+		i.log.Error("saving bundle failed", "error", err)
+		return err
+	}
+	return nil
 }
