@@ -6,8 +6,7 @@
 | The validator file is used for configuring global transforms for VineJS.
 | The transform below converts all VineJS date outputs from JavaScript
 | Date objects to Luxon DateTime instances, so that validated dates are
-| ready to use with Lucid models and other parts of the app that expect
-| Luxon DateTime.
+| ready to use with application code that expects Luxon DateTime.
 |
 */
 
