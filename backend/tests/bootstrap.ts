@@ -1,7 +1,6 @@
 import { authApiClient } from "@adonisjs/auth/plugins/api_client";
 import app from "@adonisjs/core/services/app";
 import testUtils from "@adonisjs/core/services/test_utils";
-import { dbAssertions } from "@adonisjs/lucid/plugins/db";
 import { sessionApiClient } from "@adonisjs/session/plugins/api_client";
 import { apiClient } from "@japa/api-client";
 import { assert } from "@japa/assert";
@@ -27,7 +26,6 @@ declare module "@japa/api-client/types" {
 export const plugins: Config["plugins"] = [
 	assert(),
 	pluginAdonisJS(app),
-	dbAssertions(app),
 	apiClient(),
 	sessionApiClient(app),
 	authApiClient(app),
@@ -41,7 +39,7 @@ export const plugins: Config["plugins"] = [
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, "setup" | "teardown">> = {
-	setup: [() => testUtils.db().migrate()],
+	setup: [],
 	teardown: [],
 };
 
