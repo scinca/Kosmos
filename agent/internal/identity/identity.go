@@ -145,19 +145,3 @@ func keyToPem(key crypto.PrivateKey) ([]byte, error) {
 	}
 	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), nil
 }
-
-func validateLeaf(leaf *x509.Certificate, now time.Time) error {
-	if leaf == nil {
-		return fmt.Errorf("certificate was nil")
-	}
-
-	if now.Add(clockSkew).Before(leaf.NotBefore) {
-		return fmt.Errorf("certificate not valid until %s", leaf.NotBefore)
-	}
-
-	if now.After(leaf.NotAfter) {
-		return fmt.Errorf("certificate expired at %s", leaf.NotAfter)
-	}
-
-	return nil
-}
