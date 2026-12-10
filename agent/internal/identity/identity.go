@@ -101,9 +101,19 @@ func (i *Identity) CompleteEnrollment(certPem PEM) error {
 		return fmt.Errorf("could not read file with pending key: %w", err)
 	}
 
-	defer os.Remove(i.pending())
+	if err := i.saveBundle(keyPEM, []byte(certPem)); err != nil {
+		return err
+	}
+
+	// It doesn't really matter if os.Remove fails
+	// since the pending file is in a root owned directory with 0o600 permissions.
+	// Handle error anyways so linter doesn't complain.
+	if err := os.Remove(i.pending()); err != nil {
+		i.log.Info("error removing the pending file after successful enrollment.", "error", err)
+	}
+
 	i.log.Info("enrollment complete")
-	return i.saveBundle(keyPEM, []byte(certPem))
+	return nil
 }
 
 // used by transport
@@ -118,11 +128,12 @@ func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
 	}
 
 	if err := renameio.WriteFile(i.identityPath, slices.Concat(keyPem, certPem), permissions); err != nil {
-		return fmt.Errorf("error writing key: %w", err)
+		return fmt.Errorf("error writing identity: %w", err)
 	}
-	i.log.Info("saved identity", "path", i.identityPath)
 
 	i.cert.Store(&certificate)
+	i.log.Info("saved identity", "path", i.identityPath)
+
 	return nil
 }
 
