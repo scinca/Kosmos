@@ -84,7 +84,7 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 	}
 
 	keyPEM, err := keyToPem(key)
-	if err != nil || keyPEM == nil {
+	if err != nil {
 		return nil, fmt.Errorf("bad key: %w", err)
 	}
 
@@ -143,5 +143,11 @@ func keyToPem(key crypto.PrivateKey) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER}), nil
+
+	keyPem := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
+	if keyPem == nil {
+		return nil, errors.New("encoding failed.") // this shouldn't happen but the check is cheap.
+	}
+
+	return keyPem, nil
 }
