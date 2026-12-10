@@ -19,6 +19,9 @@ func (i *Identity) Renew(certPem PEM) error {
 	if err != nil {
 		return err
 	}
-
-	return i.saveBundle(keyPem, []byte(certPem))
+	if err := i.saveBundle(keyPem, []byte(certPem)); err != nil {
+		i.log.Error("saving bundle failed", "error", err)
+		return err
+	}
+	return nil
 }
