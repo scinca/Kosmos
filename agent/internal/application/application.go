@@ -54,9 +54,6 @@ func (a *Application) Run(ctx context.Context) {
 
 func (a *Application) loadIdentity(ctx context.Context, d string) error {
 	id, err := identity.Load(d)
-	if id == nil {
-		a.log.Error("error loading identity", "error", "identity is nil")
-	}
 	a.id = id
 	if err == nil {
 		return nil

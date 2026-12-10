@@ -89,10 +89,15 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 	}
 
 	if err := renameio.WriteFile(i.pending(), keyPEM, permissions); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("file write failed: %w", err)
 	}
 
-	return PEM(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})), nil
+	csrPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})
+	if csrPEM == nil {
+		return nil, fmt.Errorf("encoding failed: %w", err)
+	}
+
+	return PEM(csrPEM), nil
 }
 
 // CompleteEnrollment needs the signed certificate in PEM format and saves it to disk.
@@ -104,7 +109,7 @@ func (i *Identity) CompleteEnrollment(certPem PEM) error {
 	}
 
 	if err := i.saveBundle(keyPEM, []byte(certPem)); err != nil {
-		return err
+		return fmt.Errorf("saving bundle failed: %w", err)
 	}
 
 	// It doesn't really matter if os.Remove fails
@@ -118,6 +123,7 @@ func (i *Identity) CompleteEnrollment(certPem PEM) error {
 	return nil
 }
 
+// saveBundle validates a key and certificate pair and saves them to disk.
 func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
 	certificate, err := tls.X509KeyPair(certPem, keyPem)
 	if err != nil {
