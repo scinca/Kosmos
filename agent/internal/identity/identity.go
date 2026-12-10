@@ -42,7 +42,9 @@ func (i *Identity) pending() string {
 }
 
 // Load is the "constructor" for identity.
-// It creates a new identity and loads the certificate from disk
+// It creates a new identity and loads the certificate from disk.
+// If the error is that the app wasn't enrolled it still returns a valid identity so that the application can begin enrollment.
+// On any other error the *Identity will be nil. This is an irrecoverable error.
 func Load(basePath string) (*Identity, error) {
 	id := &Identity{
 		identityPath: filepath.Join(basePath, identityFile),
@@ -54,7 +56,7 @@ func Load(basePath string) (*Identity, error) {
 		if errors.Is(err, fs.ErrNotExist) { // if the files dont exist, still return id because enrollment depends on it.
 			return id, ErrNotEnrolled
 		}
-		return id, fmt.Errorf("Bad data: %w", err)
+		return nil, fmt.Errorf("Bad data: %w", err)
 	}
 
 	id.cert.Store(&certificate)
