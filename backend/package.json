@@ -14,7 +14,10 @@
 		"test": "node ace test",
 		"typecheck": "tsc --noEmit",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:pull": "drizzle-kit pull",
+    "db:studio": "drizzle-kit studio"
 	},
 	"imports": {
 		"#controllers/*": "./app/controllers/*.js",
