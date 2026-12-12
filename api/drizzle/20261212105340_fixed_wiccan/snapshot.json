@@ -1,160 +1,140 @@
 {
-  "type": "diff",
-  "version": "10",
-  "dialect": "postgres",
-  "id": "8c0d1003-3921-4ff2-b081-63b99965a29f",
-  "prevIds": [
-    "7f33f921-e802-4042-8977-693ff9cace51"
-  ],
-  "footprints": [
-    {
-      "statementType": "create_table",
-      "statementTarget": [
-        "table",
-        "public",
-        "enrollment_tokens"
-      ],
-      "writes": [
-        "s|tbl|public.enrollment_tokens",
-        "n|tbl|public.enrollment_tokens",
-        "e|tbl|public.enrollment_tokens",
-        "n|rel|public.enrollment_tokens",
-        "n|type|public.enrollment_tokens",
-        "n|rel|public.enrollment_tokens_pkey",
-        "n|rel|public.enrollment_tokens_tokenHash_key"
-      ],
-      "reads": [
-        "n|sch|public"
-      ]
-    },
-    {
-      "statementType": "create_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "enrollment_tokens"
-      ],
-      "writes": [
-        "s|fk|public.enrollment_tokens.enrollment_tokens_deviceId_devices_id_fkey",
-        "n|fk|public.enrollment_tokens.enrollment_tokens_deviceId_devices_id_fkey",
-        "e|fk|public.enrollment_tokens.enrollment_tokens_deviceId_devices_id_fkey",
-        "n|con|public.enrollment_tokens.enrollment_tokens_deviceId_devices_id_fkey"
-      ],
-      "reads": [
-        "n|tbl|public.enrollment_tokens",
-        "n|sch|public",
-        "n|tbl|public.devices",
-        "n|sch|public",
-        "n|col|public.enrollment_tokens.deviceId",
-        "n|col|public.devices.id",
-        "e|uniqueness|public.devices.id"
-      ]
-    }
-  ],
-  "deltas": [
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "name": "enrollment_tokens",
-        "isRlsEnabled": false,
-        "entityType": "tables"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "enrollment_tokens",
-        "name": "id",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "enrollment_tokens",
-        "name": "tokenHash",
-        "type": "text",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "enrollment_tokens",
-        "name": "deviceId",
-        "type": "uuid",
-        "typeSchema": null,
-        "notNull": true,
-        "dimensions": 0,
-        "default": null,
-        "generated": null,
-        "identity": null,
-        "entityType": "columns"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "enrollment_tokens",
-        "name": "enrollment_tokens_deviceId_devices_id_fkey",
-        "nameExplicit": false,
-        "columns": [
-          "deviceId"
-        ],
-        "schemaTo": "public",
-        "tableTo": "devices",
-        "columnsTo": [
-          "id"
-        ],
-        "onUpdate": "NO ACTION",
-        "onDelete": "CASCADE",
-        "entityType": "fks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "enrollment_tokens",
-        "name": "enrollment_tokens_pkey",
-        "columns": [
-          "id"
-        ],
-        "nameExplicit": false,
-        "entityType": "pks"
-      }
-    },
-    {
-      "op": "create",
-      "row": {
-        "schema": "public",
-        "table": "enrollment_tokens",
-        "name": "enrollment_tokens_tokenHash_key",
-        "nameExplicit": false,
-        "columns": [
-          "tokenHash"
-        ],
-        "nullsNotDistinct": false,
-        "entityType": "uniques"
-      }
-    }
-  ]
+	"type": "diff",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "8c0d1003-3921-4ff2-b081-63b99965a29f",
+	"prevIds": ["7f33f921-e802-4042-8977-693ff9cace51"],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "enrollment_tokens"],
+			"writes": [
+				"s|tbl|public.enrollment_tokens",
+				"n|tbl|public.enrollment_tokens",
+				"e|tbl|public.enrollment_tokens",
+				"n|rel|public.enrollment_tokens",
+				"n|type|public.enrollment_tokens",
+				"n|rel|public.enrollment_tokens_pkey",
+				"n|rel|public.enrollment_tokens_tokenHash_key"
+			],
+			"reads": ["n|sch|public"]
+		},
+		{
+			"statementType": "create_fk",
+			"statementTarget": ["table", "public", "enrollment_tokens"],
+			"writes": [
+				"s|fk|public.enrollment_tokens.enrollment_tokens_deviceId_devices_id_fkey",
+				"n|fk|public.enrollment_tokens.enrollment_tokens_deviceId_devices_id_fkey",
+				"e|fk|public.enrollment_tokens.enrollment_tokens_deviceId_devices_id_fkey",
+				"n|con|public.enrollment_tokens.enrollment_tokens_deviceId_devices_id_fkey"
+			],
+			"reads": [
+				"n|tbl|public.enrollment_tokens",
+				"n|sch|public",
+				"n|tbl|public.devices",
+				"n|sch|public",
+				"n|col|public.enrollment_tokens.deviceId",
+				"n|col|public.devices.id",
+				"e|uniqueness|public.devices.id"
+			]
+		}
+	],
+	"deltas": [
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"name": "enrollment_tokens",
+				"isRlsEnabled": false,
+				"entityType": "tables"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "enrollment_tokens",
+				"name": "id",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "enrollment_tokens",
+				"name": "tokenHash",
+				"type": "text",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "enrollment_tokens",
+				"name": "deviceId",
+				"type": "uuid",
+				"typeSchema": null,
+				"notNull": true,
+				"dimensions": 0,
+				"default": null,
+				"generated": null,
+				"identity": null,
+				"entityType": "columns"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "enrollment_tokens",
+				"name": "enrollment_tokens_deviceId_devices_id_fkey",
+				"nameExplicit": false,
+				"columns": ["deviceId"],
+				"schemaTo": "public",
+				"tableTo": "devices",
+				"columnsTo": ["id"],
+				"onUpdate": "NO ACTION",
+				"onDelete": "CASCADE",
+				"entityType": "fks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "enrollment_tokens",
+				"name": "enrollment_tokens_pkey",
+				"columns": ["id"],
+				"nameExplicit": false,
+				"entityType": "pks"
+			}
+		},
+		{
+			"op": "create",
+			"row": {
+				"schema": "public",
+				"table": "enrollment_tokens",
+				"name": "enrollment_tokens_tokenHash_key",
+				"nameExplicit": false,
+				"columns": ["tokenHash"],
+				"nullsNotDistinct": false,
+				"entityType": "uniques"
+			}
+		}
+	]
 }
