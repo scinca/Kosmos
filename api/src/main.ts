@@ -8,6 +8,7 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, new NodeAdapter());
+  app.setGlobalPrefix("api")
 
 
   const openApiConfig = new DocumentBuilder()
@@ -17,7 +18,7 @@ async function bootstrap() {
     .build()
 
   const documentFactory = SwaggerModule.createDocument(app, openApiConfig)
-  SwaggerModule.setup("api", app, documentFactory)
+  SwaggerModule.setup("docs", app, documentFactory)
 	app.useGlobalPipes(new StandardSchemaValidationPipe());
 	const config = app.get(ConfigService<Environment, true>);
 	await app.listen(config.get("PORT", { infer: true }));

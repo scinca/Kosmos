@@ -13,7 +13,7 @@ import { join } from "node:path";
 @Module({
   imports: [
     ServeStaticModule.forRoot({
-      rootPath: join(import.meta.dirname, "..", "dist")
+      rootPath: process.env.FRONTEND_DIST ?? join(process.cwd(), "..", "frontend", "dist")
     }),
 		ConfigModule.forRoot({
 			isGlobal: true,
