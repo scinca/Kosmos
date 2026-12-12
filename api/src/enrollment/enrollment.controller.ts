@@ -6,6 +6,7 @@ import {
 	UnauthorizedException,
 } from "@nestjs/common";
 import { z } from "zod";
+import type { EnrollmentService } from "./enrollment.service.js";
 
 const enrollmentSchema = z.object({
 	csr: z
@@ -18,14 +19,25 @@ type EnrollmentRequest = z.infer<typeof enrollmentSchema>;
 
 @Controller("enrollment")
 export class EnrollmentController {
+	constructor(private readonly enrollmentService: EnrollmentService) {}
+
+	@Post("tokens")
+	issueEnrollmentToken() {
+		return this.enrollmentService.issueToken();
+	}
+
 	@Post()
-	startEnrollment(
-		@Headers("authorization") authorizaton: string | undefined,
+	async startEnrollment(
+		@Headers("authorization") authorization: string | undefined,
 		@Body({ schema: enrollmentSchema }) enrollment: EnrollmentRequest,
 	) {
-		const token = authorizaton?.match(/^Bearer (.+)$/i)?.[1];
+		const token = authorization?.match(/^Bearer (.+)$/i)?.[1];
 		if (!token) {
 			throw new UnauthorizedException();
 		}
+
+		const cert = await this.enrollmentService.enroll(token, enrollment.csr);
+
+		return { certificate: cert };
 	}
 }
