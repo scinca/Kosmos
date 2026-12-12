@@ -1,9 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Inject, Injectable } from "@nestjs/common";
-import type { ConfigType } from "@nestjs/config";
+import type { ConfigService, ConfigType } from "@nestjs/config";
 import * as x509 from "@peculiar/x509";
-import caConfiguration from "../config/ca.configuration.js";
+import type { Environment } from "../config/configuration.js";
 
 x509.cryptoProvider.set(crypto);
 
@@ -16,15 +16,12 @@ interface Ca {
 export class CaService {
 	#ca?: Promise<Ca>;
 
-	constructor(
-		@Inject(caConfiguration.KEY)
-		private readonly config: ConfigType<typeof caConfiguration>,
-	) {}
+	constructor(private readonly config: ConfigService<Environment, true>) {}
 
 	async #load(): Promise<Ca> {
 		const [certPem, keyPem] = await Promise.all([
-			readFile(this.config.certPath, "utf-8"),
-			readFile(this.config.keyPath, "utf-8"),
+			readFile(this.config.get("CA_CERT_PATH"), "utf-8"),
+			readFile(this.config.get("CA_KEY_PATH"), "utf-8"),
 		]);
 
 		const privateKey = await crypto.subtle.importKey(
@@ -72,8 +69,8 @@ export class CaService {
 		const serial = randomBytes(16);
 		serial[0] = (serial[0] & 0x7f) | 0x40;
 
-		const clockSkewMs = 5000;
-		const validityDays = 45;
+		const clockSkewMs = this.config.get<number>("CLOCK_SKEW_MS");
+		const validityDays = this.config.get<number>("VALIDITY_DAYS");
 		const cert = await x509.X509CertificateGenerator.create({
 			serialNumber: serial.toString("hex"),
 			subject: [{ CN: [deviceId] }],
