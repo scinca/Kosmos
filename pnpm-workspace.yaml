@@ -18,6 +18,8 @@ permissions:
     skills: [getting-started, table-state]
   '@tanstack/router-plugin':
     skills: true
+  drizzle-kit:
+    skills: true
 skills:
   dirs:
     - .agents/skills

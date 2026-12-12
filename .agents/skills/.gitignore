@@ -1,4 +1,5 @@
 # pnpm
+/drizzle
 /getting-started
 /migrate-from-react-router
 /react-router
