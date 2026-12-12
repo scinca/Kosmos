@@ -3,10 +3,19 @@ import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { EnrollmentController } from './enrollment/enrollment.controller.js';
 import { EnrollmentService } from './enrollment/enrollment.service.js';
-import { ConfigModule } from "@nestjs/config";
+import { ConfigModule, ConfigService } from "@nestjs/config";
+import { DrizzleModule } from "@nestjs/drizzle";
+import {drizzle} from "drizzle-orm/node-postgres"
 
 @Module({
-	imports: [ConfigModule.forRoot()],
+  imports: [ConfigModule.forRoot({isGlobal: true}), DrizzleModule.forRootAsync({
+    imports: [ConfigModule],
+    inject: [ConfigService],
+    useFactory: (configService: ConfigService) => ({
+      drizzle,
+      connection: configService.getOrThrow<string>("CONNECTION_STRING")
+    })
+	})],
 	controllers: [AppController, EnrollmentController],
 	providers: [AppService, EnrollmentService],
 })
