@@ -29,4 +29,4 @@ WORKDIR /app
 COPY --from=build /prod/api ./
 COPY --from=build /app/api/dist ./dist
 COPY --from=build /app/frontend/dist ./public
-CMD ["dist/main.js"]
+CMD ["dist/src/main.js"]

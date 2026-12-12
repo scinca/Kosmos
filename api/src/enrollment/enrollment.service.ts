@@ -8,7 +8,7 @@ import {
 } from "@nestjs/common";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { eq } from "drizzle-orm";
-import type { CaService } from "../ca/ca.service.js";
+import { CaService } from "../ca/ca.service.js";
 
 @Injectable()
 export class EnrollmentService {
