@@ -19,3 +19,7 @@ dist
 **/dist
 
 *.md
+
+.agents/
+.github/
+agent/

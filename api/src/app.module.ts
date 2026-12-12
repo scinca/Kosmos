@@ -1,7 +1,9 @@
+import { join } from "node:path";
 import { relations } from "@db/relations.js";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { DrizzleModule } from "@nestjs/drizzle";
+import { ServeStaticModule } from "@nestjs/serve-static";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { CaService } from "./ca/ca.service.js";
 import { type Environment, environmentSchema } from "./config/configuration.js";
@@ -10,6 +12,11 @@ import { EnrollmentService } from "./enrollment/enrollment.service.js";
 
 @Module({
 	imports: [
+		ServeStaticModule.forRoot({
+			rootPath:
+				process.env.FRONTEND_DIST ??
+				join(process.cwd(), "..", "frontend", "dist"),
+		}),
 		ConfigModule.forRoot({
 			isGlobal: true,
 			cache: true,

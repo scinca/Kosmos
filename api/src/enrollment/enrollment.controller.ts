@@ -6,7 +6,7 @@ import {
 	UnauthorizedException,
 } from "@nestjs/common";
 import { z } from "zod";
-import type { EnrollmentService } from "./enrollment.service.js";
+import { EnrollmentService } from "./enrollment.service.js";
 
 const enrollmentSchema = z.object({
 	csr: z

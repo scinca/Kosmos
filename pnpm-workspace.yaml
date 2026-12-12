@@ -12,6 +12,8 @@ minimumReleaseAgeExclude:
   - '@tanstack/router-generator@1.169.1'
   - '@tanstack/router-plugin@1.170.1'
 permissions:
+  '@scarf/scarf':
+    build: false
   '@tanstack/react-router':
     skills: true
   '@tanstack/react-table':
