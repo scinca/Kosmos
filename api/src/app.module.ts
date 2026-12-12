@@ -3,8 +3,6 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { DrizzleModule } from "@nestjs/drizzle";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { relations } from "../db/relations.js";
-import { AppController } from "./app.controller.js";
-import { AppService } from "./app.service.js";
 import { EnrollmentController } from "./enrollment/enrollment.controller.js";
 import { EnrollmentService } from "./enrollment/enrollment.service.js";
 
@@ -21,7 +19,7 @@ import { EnrollmentService } from "./enrollment/enrollment.service.js";
 			}),
 		}),
 	],
-	controllers: [AppController, EnrollmentController],
-	providers: [AppService, EnrollmentService],
+	controllers: [ EnrollmentController],
+	providers: [ EnrollmentService],
 })
 export class AppModule {}

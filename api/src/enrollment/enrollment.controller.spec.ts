@@ -1,18 +1,18 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { EnrollmentController } from './enrollment.controller.js';
+import { Test, type TestingModule } from "@nestjs/testing";
+import { EnrollmentController } from "./enrollment.controller.js";
 
-describe('EnrollmentController', () => {
-  let controller: EnrollmentController;
+describe("EnrollmentController", () => {
+	let controller: EnrollmentController;
 
-  beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
-      controllers: [EnrollmentController],
-    }).compile();
+	beforeEach(async () => {
+		const module: TestingModule = await Test.createTestingModule({
+			controllers: [EnrollmentController],
+		}).compile();
 
-    controller = module.get<EnrollmentController>(EnrollmentController);
-  });
+		controller = module.get<EnrollmentController>(EnrollmentController);
+	});
 
-  it('should be defined', () => {
-    expect(controller).toBeDefined();
-  });
+	it("should be defined", () => {
+		expect(controller).toBeDefined();
+	});
 });
