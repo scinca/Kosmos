@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { Inject, Injectable } from "@nestjs/common";
-import type { ConfigService, ConfigType } from "@nestjs/config";
+import { Injectable } from "@nestjs/common";
+import type { ConfigService } from "@nestjs/config";
 import * as x509 from "@peculiar/x509";
 import type { Environment } from "../config/configuration.js";
 
@@ -54,7 +54,7 @@ export class CaService {
 	async signCsr(csrPem: string, deviceId: string): Promise<string> {
 		const { certPem, privateKey } = await this.getCa();
 
-		const csr = new x509.Pkcs10CertificateRequest(certPem);
+		const csr = new x509.Pkcs10CertificateRequest(csrPem);
 		if (!(await csr.verify())) {
 			throw new Error("CSR invalid");
 		}
