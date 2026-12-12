@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, Controller, Headers, Post, UnauthorizedException } from "@nestjs/common";
 import { z } from "zod";
 
 const enrollmentSchema = z.object({
@@ -6,7 +6,6 @@ const enrollmentSchema = z.object({
 		.string()
 		.startsWith("-----BEGIN CERTIFICATE REQUEST-----")
 		.endsWith("-----END CERTIFICATE REQUEST-----"),
-	bearer: z.string().startsWith("Bearer "),
 });
 
 type EnrollmentRequest = z.infer<typeof enrollmentSchema>;
@@ -14,5 +13,13 @@ type EnrollmentRequest = z.infer<typeof enrollmentSchema>;
 @Controller("enrollment")
 export class EnrollmentController {
 	@Post()
-	startEnrollment(@Body({ schema: enrollmentSchema }) enrollment: EnrollmentRequest) {}
+  startEnrollment(@Headers("authorization") authorizaton: string | undefined ,
+    @Body({ schema: enrollmentSchema }) enrollment: EnrollmentRequest) {
+
+    const token = authorizaton?.match(/^Bearer (.+)$/i)?.[1];
+    if (!token) {
+      throw new UnauthorizedException();
+    }
+
+	}
 }

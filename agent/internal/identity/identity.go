@@ -92,7 +92,7 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 		return nil, fmt.Errorf("file write failed: %w", err)
 	}
 
-	csrPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE SIGNING REQUEST", Bytes: csrDER})
+	csrPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE REQUEST", Bytes: csrDER})
 	if csrPEM == nil {
 		return nil, fmt.Errorf("encoding failed")
 	}
