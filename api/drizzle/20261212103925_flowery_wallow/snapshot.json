@@ -1,0 +1,64 @@
+{
+	"type": "base",
+	"version": "10",
+	"dialect": "postgres",
+	"id": "7f33f921-e802-4042-8977-693ff9cace51",
+	"prevIds": ["00000000-0000-0000-0000-000000000000"],
+	"footprints": [
+		{
+			"statementType": "create_table",
+			"statementTarget": ["table", "public", "devices"],
+			"writes": [
+				"s|tbl|public.devices",
+				"n|tbl|public.devices",
+				"e|tbl|public.devices",
+				"n|rel|public.devices",
+				"n|type|public.devices",
+				"n|rel|public.devices_pkey"
+			],
+			"reads": ["n|sch|public"]
+		}
+	],
+	"ddl": [
+		{
+			"schema": "public",
+			"name": "devices",
+			"isRlsEnabled": false,
+			"entityType": "tables"
+		},
+		{
+			"schema": "public",
+			"table": "devices",
+			"name": "id",
+			"type": "uuid",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "devices",
+			"name": "name",
+			"type": "text",
+			"typeSchema": null,
+			"notNull": true,
+			"dimensions": 0,
+			"default": null,
+			"generated": null,
+			"identity": null,
+			"entityType": "columns"
+		},
+		{
+			"schema": "public",
+			"table": "devices",
+			"name": "devices_pkey",
+			"columns": ["id"],
+			"nameExplicit": false,
+			"entityType": "pks"
+		}
+	]
+}
