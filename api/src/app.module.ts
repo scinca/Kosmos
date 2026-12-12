@@ -5,6 +5,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { relations } from "../db/relations.js";
 import { EnrollmentController } from "./enrollment/enrollment.controller.js";
 import { EnrollmentService } from "./enrollment/enrollment.service.js";
+import { CaService } from "./ca/ca.service.js";
 
 @Module({
 	imports: [
@@ -19,7 +20,7 @@ import { EnrollmentService } from "./enrollment/enrollment.service.js";
 			}),
 		}),
 	],
-	controllers: [ EnrollmentController],
-	providers: [ EnrollmentService],
+	controllers: [EnrollmentController],
+	providers: [EnrollmentService, CaService],
 })
 export class AppModule {}
