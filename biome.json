@@ -1,6 +1,6 @@
 {
 	"root": true,
-	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -10,15 +10,11 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"frontend/**",
-			"backend/**",
+			"api/**",
+			"!api/drizzle",
 			"!frontend/dist",
 			"!frontend/.tanstack",
-			"!backend/ace.js",
-			"!backend/adonisrc.js",
-			"!backend/.adonisjs",
-			"!backend/bin",
-			"!backend/tmp",
-			"!backend/build",
+
 			"!frontend/src/routeTree.gen.ts"
 		]
 	},
@@ -36,6 +32,9 @@
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "double"
+		},
+		"parser": {
+			"unsafeParameterDecoratorsEnabled": true
 		}
 	}
 }

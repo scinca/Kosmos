@@ -1,5 +1,5 @@
 packages:
-  - "backend"
+  - "api"
   - "frontend"
 
 allowBuilds:
@@ -17,6 +17,8 @@ permissions:
   '@tanstack/react-table':
     skills: [getting-started, table-state]
   '@tanstack/router-plugin':
+    skills: true
+  drizzle-kit:
     skills: true
 skills:
   dirs:
