@@ -7,9 +7,14 @@ import { CaService } from "./ca/ca.service.js";
 import { type Environment, environmentSchema } from "./config/configuration.js";
 import { EnrollmentController } from "./enrollment/enrollment.controller.js";
 import { EnrollmentService } from "./enrollment/enrollment.service.js";
+import { ServeStaticModule } from "@nestjs/serve-static";
+import { join } from "node:path";
 
 @Module({
-	imports: [
+  imports: [
+    ServeStaticModule.forRoot({
+      rootPath: join(import.meta.dirname, "..", "dist")
+    }),
 		ConfigModule.forRoot({
 			isGlobal: true,
 			cache: true,
