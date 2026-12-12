@@ -1,7 +1,9 @@
-import { Injectable } from "@nestjs/common";
-import * as x509 from "@peculiar/x509";
 import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { Inject, Injectable } from "@nestjs/common";
+import type { ConfigType } from "@nestjs/config";
+import * as x509 from "@peculiar/x509";
+import caConfiguration from "../config/ca.configuration.js";
 
 x509.cryptoProvider.set(crypto);
 
@@ -14,11 +16,16 @@ interface Ca {
 export class CaService {
 	#ca?: Promise<Ca>;
 
+	constructor(
+		@Inject(caConfiguration.KEY)
+		private readonly config: ConfigType<typeof caConfiguration>,
+	) {}
+
 	async #load(): Promise<Ca> {
 		const [certPem, keyPem] = await Promise.all([
-			readFile("path", "utf-8"),
-			readFile("path", "utf-8"),
-    ]);
+			readFile(this.config.certPath, "utf-8"),
+			readFile(this.config.keyPath, "utf-8"),
+		]);
 
 		const privateKey = await crypto.subtle.importKey(
 			"pkcs8",
@@ -28,15 +35,15 @@ export class CaService {
 			["sign"],
 		);
 		return { certPem, privateKey };
-  }
+	}
 
-  async getCa(): Promise<Ca>{
-    this.#ca ??= this.#load().catch((err) => {
-      this.#ca = undefined
-      throw err
-    })
-    return this.#ca;
-  }
+	async getCa(): Promise<Ca> {
+		this.#ca ??= this.#load().catch((err) => {
+			this.#ca = undefined;
+			throw err;
+		});
+		return this.#ca;
+	}
 
 	async isValidCsr(csrPem: string): Promise<boolean> {
 		try {
@@ -45,30 +52,29 @@ export class CaService {
 		} catch {
 			return false;
 		}
-  }
+	}
 
-  async signCsr(csrPem: string, deviceId: string): Promise<string>{
-    const { certPem, privateKey } = await this.getCa()
+	async signCsr(csrPem: string, deviceId: string): Promise<string> {
+		const { certPem, privateKey } = await this.getCa();
 
-    const csr = new x509.Pkcs10CertificateRequest(certPem);
-    if (!await csr.verify()) {
-      throw new Error("CSR invalid")
-    }
+		const csr = new x509.Pkcs10CertificateRequest(certPem);
+		if (!(await csr.verify())) {
+			throw new Error("CSR invalid");
+		}
 
-    const caCert = new x509.X509Certificate(certPem)
-    const now = Date.now()
+		const caCert = new x509.X509Certificate(certPem);
+		const now = Date.now();
 
-    if (now < caCert.notBefore.getTime() || now >= caCert.notAfter.getTime()) {
-      throw new Error("cert invalid")
-    }
+		if (now < caCert.notBefore.getTime() || now >= caCert.notAfter.getTime()) {
+			throw new Error("cert invalid");
+		}
 
-    const serial = randomBytes(16);
-    serial[0] = (serial[0] & 0x7f) | 0x40;
+		const serial = randomBytes(16);
+		serial[0] = (serial[0] & 0x7f) | 0x40;
 
-
-    const clockSkewMs = 5000
-    const validityDays = 45
-    const cert = await x509.X509CertificateGenerator.create({
+		const clockSkewMs = 5000;
+		const validityDays = 45;
+		const cert = await x509.X509CertificateGenerator.create({
 			serialNumber: serial.toString("hex"),
 			subject: [{ CN: [deviceId] }],
 			issuer: caCert.subjectName,
@@ -89,5 +95,5 @@ export class CaService {
 			],
 		});
 		return cert.toString("pem");
-  }
+	}
 }
