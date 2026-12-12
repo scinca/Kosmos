@@ -11,6 +11,7 @@
 		"includes": [
 			"frontend/**",
 			"api/**",
+			"!api/drizzle",
 			"!frontend/dist",
 			"!frontend/.tanstack",
 
