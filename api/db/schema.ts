@@ -6,3 +6,13 @@ export const devices = pgTable("devices", {
 });
 
 export type Device = typeof devices.$inferSelect;
+
+export const enrollmentTokens = pgTable("enrollment_tokens", {
+	id: uuid().primaryKey(),
+	tokenHash: text().notNull().unique(),
+	deviceId: uuid()
+		.notNull()
+		.references(() => devices.id, {
+			onDelete: "cascade",
+		}),
+});
