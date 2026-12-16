@@ -1,4 +1,3 @@
-import { join } from "node:path";
 import { relations } from "@db/relations.js";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
@@ -10,13 +9,18 @@ import { type Environment, environmentSchema } from "./config/configuration.js";
 import { EnrollmentController } from "./enrollment/enrollment.controller.js";
 import { EnrollmentService } from "./enrollment/enrollment.service.js";
 
+const serveFrontend =
+	process.env.NODE_ENV === "production"
+		? [
+				ServeStaticModule.forRoot({
+					rootPath: process.env.FRONTEND_DIST,
+				}),
+			]
+		: [];
+
 @Module({
 	imports: [
-		ServeStaticModule.forRoot({
-			rootPath:
-				process.env.FRONTEND_DIST ??
-				join(process.cwd(), "..", "frontend", "dist"),
-		}),
+		...serveFrontend,
 		ConfigModule.forRoot({
 			isGlobal: true,
 			cache: true,
