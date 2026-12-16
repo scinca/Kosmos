@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9bec228a-df08-464e-b883-c23dbef0f26b",
+  "prevIds": [
+    "8c0d1003-3921-4ff2-b081-63b99965a29f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "enrollment_tokens",
+        "expiresAt"
+      ],
+      "writes": [
+        "s|col|public.enrollment_tokens.expiresAt",
+        "n|col|public.enrollment_tokens.expiresAt",
+        "e|col|public.enrollment_tokens.expiresAt"
+      ],
+      "reads": [
+        "n|tbl|public.enrollment_tokens",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "enrollment_tokens",
+        "name": "expiresAt",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

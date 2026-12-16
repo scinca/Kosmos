@@ -1,4 +1,5 @@
 import { pgTable, text, uuid } from "drizzle-orm/pg-core";
+import { at } from "./date.js";
 
 export const devices = pgTable("devices", {
 	id: uuid().primaryKey(),
@@ -14,5 +15,8 @@ export const enrollmentTokens = pgTable("enrollment_tokens", {
 		.notNull()
 		.references(() => devices.id, {
 			onDelete: "cascade",
-		}),
+    }),
+	expiry: at("expiresAt")
 });
+
+export type NewToken = typeof enrollmentTokens.$inferInsert;
