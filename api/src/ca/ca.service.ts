@@ -77,8 +77,7 @@ export class CaService {
 			issuer: caCert.subjectName,
 			notBefore: new Date(now - clockSkewMs),
 			notAfter: new Date(
-				Math.min(now + validityDays * 86_400_000),
-				caCert.notAfter.getTime(),
+				Math.min(now + validityDays * 86_400_000, caCert.notAfter.getTime()),
 			),
 			publicKey: csr.publicKey,
 			signingKey: privateKey,
