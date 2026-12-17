@@ -41,13 +41,8 @@ func SendCSR(ctx context.Context, csr []byte, token string) ([]byte, error) {
 		return nil, fmt.Errorf("enrollment failed status code: %s: ", res.Status)
 	}
 
-	if res.StatusCode != http.StatusOK {
-		return nil, err
-
-	}
-
 	certDER, err := io.ReadAll(limited)
-	if err != nil || certDER == nil {
+	if err != nil || certDER == nil || len(certDER) == 0 {
 		return nil, fmt.Errorf("failed to read enrollment certificate: %w", err)
 	}
 
