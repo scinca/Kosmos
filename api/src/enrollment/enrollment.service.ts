@@ -34,7 +34,7 @@ export class EnrollmentService {
 		return { deviceId, token };
 	}
 
-	async enroll(token: string, csr: string): Promise<string> {
+	async enroll(token: string, csr: Buffer): Promise<Buffer> {
 		if (!(await this.caService.isValidCsr(csr))) {
 			throw new BadRequestException("Invalid certificate signing request");
 		}

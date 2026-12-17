@@ -14,11 +14,11 @@ interface Ca {
 
 @Injectable()
 export class CaService {
-	#ca?: Promise<Ca>;
+	private ca?: Promise<Ca>;
 
 	constructor(private readonly config: ConfigService<Environment, true>) {}
 
-	async #load(): Promise<Ca> {
+	private async load(): Promise<Ca> {
 		const [certPem, keyPem] = await Promise.all([
 			readFile(this.config.get("CA_CERT_PATH"), "utf-8"),
 			readFile(this.config.get("CA_KEY_PATH"), "utf-8"),
@@ -27,7 +27,7 @@ export class CaService {
 		const privateKey = await crypto.subtle.importKey(
 			"pkcs8",
 			x509.PemConverter.decodeFirst(keyPem),
-			{ name: "Ed25519" },
+			{ name: "ML-DSA-44" },
 			false,
 			["sign"],
 		);
@@ -35,26 +35,30 @@ export class CaService {
 	}
 
 	async getCa(): Promise<Ca> {
-		this.#ca ??= this.#load().catch((err) => {
-			this.#ca = undefined;
+		this.ca ??= this.load().catch((err) => {
+			this.ca = undefined;
 			throw err;
 		});
-		return this.#ca;
+		return this.ca;
 	}
 
-	async isValidCsr(csrPem: string): Promise<boolean> {
+	private parseCsr(csrDer: Buffer): x509.Pkcs10CertificateRequest{
+		return new x509.Pkcs10CertificateRequest(new Uint8Array(csrDer).buffer)
+	}
+
+	async isValidCsr(csrDer: Buffer): Promise<boolean> {
 		try {
-			const csr = new x509.Pkcs10CertificateRequest(csrPem);
-			return csr.publicKey.algorithm.name === "Ed25519" && (await csr.verify());
+			const csr = this.parseCsr(csrDer);
+			return await csr.verify();
 		} catch {
 			return false;
 		}
 	}
 
-	async signCsr(csrPem: string, deviceId: string): Promise<string> {
+	async signCsr(csrDer: Buffer, deviceId: string): Promise<Buffer> {
 		const { certPem, privateKey } = await this.getCa();
 
-		const csr = new x509.Pkcs10CertificateRequest(csrPem);
+		const csr = this.parseCsr(csrDer);
 		if (!(await csr.verify())) {
 			throw new Error("CSR invalid");
 		}
@@ -71,6 +75,7 @@ export class CaService {
 
 		const clockSkewMs = this.config.get<number>("CLOCK_SKEW_MS");
 		const validityDays = this.config.get<number>("VALIDITY_DAYS");
+
 		const cert = await x509.X509CertificateGenerator.create({
 			serialNumber: serial.toString("hex"),
 			subject: [{ CN: [deviceId] }],
@@ -81,7 +86,7 @@ export class CaService {
 			),
 			publicKey: csr.publicKey,
 			signingKey: privateKey,
-			signingAlgorithm: { name: "Ed25519" },
+			signingAlgorithm: { name: "ML-DSA-44" },
 			extensions: [
 				new x509.BasicConstraintsExtension(false, undefined, false),
 				new x509.KeyUsagesExtension(x509.KeyUsageFlags.digitalSignature, true),
@@ -90,6 +95,6 @@ export class CaService {
 				await x509.AuthorityKeyIdentifierExtension.create(caCert),
 			],
 		});
-		return cert.toString("pem");
+		return Buffer.from(cert.rawData);
 	}
 }
