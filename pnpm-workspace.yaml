@@ -3,22 +3,23 @@ packages:
   - "frontend"
 
 allowBuilds:
-  '@swc/core': true
+  "@swc/core": true
 minimumReleaseAgeExclude:
-  - '@tanstack/react-router-devtools@1.167.5'
-  - '@tanstack/react-router@1.171.0'
-  - '@tanstack/router-core@1.172.0'
-  - '@tanstack/router-devtools-core@1.168.5'
-  - '@tanstack/router-generator@1.169.1'
-  - '@tanstack/router-plugin@1.170.1'
+  - "@tanstack/react-router-devtools@1.167.5"
+  - "@tanstack/react-router@1.171.0"
+  - "@tanstack/router-core@1.172.0"
+  - "@tanstack/router-devtools-core@1.168.5"
+  - "@tanstack/router-generator@1.169.1"
+  - "@tanstack/router-plugin@1.170.1"
+  - vite@8.4.4
 permissions:
-  '@scarf/scarf':
+  "@scarf/scarf":
     build: false
-  '@tanstack/react-router':
+  "@tanstack/react-router":
     skills: true
-  '@tanstack/react-table':
+  "@tanstack/react-table":
     skills: [getting-started, table-state]
-  '@tanstack/router-plugin':
+  "@tanstack/router-plugin":
     skills: true
   drizzle-kit:
     skills: true

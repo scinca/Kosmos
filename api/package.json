@@ -1,10 +1,10 @@
 {
 	"name": "@kosmos/api",
 	"version": "0.0.1",
-	"description": "",
-	"author": "",
 	"private": true,
+	"description": "",
 	"license": "AGPL-3.0-only",
+	"author": "",
 	"type": "module",
 	"scripts": {
 		"build": "nest build",
@@ -22,10 +22,10 @@
 		"db:push": "drizzle-kit push",
 		"db:pull": "drizzle-kit pull",
 		"db:studio": "drizzle-kit studio",
-		"lint": "biome lint --write",
-		"format": "biome format --write",
-		"check": "biome check",
-		"fix": "biome check --write"
+		"lint": "oxlint .",
+		"lint:fix": "oxlint . --fix",
+		"format": "oxfmt .",
+		"fix": "oxlint . --fix && oxfmt ."
 	},
 	"dependencies": {
 		"@nestjs/common": "^12.0.1",

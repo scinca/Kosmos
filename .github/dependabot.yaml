@@ -8,11 +8,11 @@ updates:
       - dependencies
       - webapi
     commit-message:
-        prefix: "Dependencies"
+      prefix: "Dependencies"
     groups:
       pnpm:
         patterns:
-          - '*'
+          - "*"
 
   - package-ecosystem: gomod
     directory: "/agent"
@@ -22,7 +22,7 @@ updates:
       - dependencies
       - daemon
     commit-message:
-     prefix: "Dependencies"
+      prefix: "Dependencies"
     groups:
       golang:
         patterns:
