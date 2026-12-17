@@ -2,7 +2,7 @@ package identity
 
 import (
 	"crypto"
-	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
@@ -73,7 +73,7 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
 	}
 
-	_, key, err := ed25519.GenerateKey(nil)
+	key, err := mldsa.GenerateKey(mldsa.MLDSA44())
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate key: %w", err)
 	}
