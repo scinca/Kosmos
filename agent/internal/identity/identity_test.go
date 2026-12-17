@@ -1,7 +1,7 @@
 package identity
 
 import (
-	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-// TestLoadEmptyDir should return an needs renewal error.
+// TestLoadEmptyDir should return a needs renewal error.
 func TestLoadEmptyDir(t *testing.T) {
 	_, err := Load(t.TempDir())
 
@@ -33,19 +33,16 @@ func TestLoadEmptyDir(t *testing.T) {
 func TestBeginEnrollment(t *testing.T) {
 	id := newTestIdentity(t)
 
-	csrPEM, err := id.BeginEnrollment()
+	csrDER, err := id.BeginEnrollment()
 	if err != nil {
 		t.Fatalf("BeginEnrollment() error = %v", err)
 	}
 
-	csrBlock, _ := pem.Decode(csrPEM)
-	if csrBlock == nil {
-		t.Fatal("BeginEnrollment() returned invalid CSR PEM")
-	}
-	csr, err := x509.ParseCertificateRequest(csrBlock.Bytes)
+	csr, err := x509.ParseCertificateRequest(csrDER)
 	if err != nil {
 		t.Fatalf("ParseCertificateRequest() error = %v", err)
 	}
+
 	if err := csr.CheckSignature(); err != nil {
 		t.Fatalf("CSR signature is invalid: %v", err)
 	}
@@ -54,22 +51,27 @@ func TestBeginEnrollment(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read pending key: %v", err)
 	}
+
 	keyBlock, _ := pem.Decode(keyPEM)
 	if keyBlock == nil {
 		t.Fatal("pending key is invalid PEM")
 	}
+
 	privateKey, err := x509.ParsePKCS8PrivateKey(keyBlock.Bytes)
 	if err != nil {
 		t.Fatalf("ParsePKCS8PrivateKey() error = %v", err)
 	}
-	key, ok := privateKey.(ed25519.PrivateKey)
+
+	key, ok := privateKey.(*mldsa.PrivateKey)
 	if !ok {
-		t.Fatalf("pending key type = %T, want ed25519.PrivateKey", privateKey)
+		t.Fatalf("pending key type = %T, want *mldsa.PrivateKey", privateKey)
 	}
-	csrPublicKey, ok := csr.PublicKey.(ed25519.PublicKey)
+
+	csrPublicKey, ok := csr.PublicKey.(*mldsa.PublicKey)
 	if !ok {
-		t.Fatalf("CSR public key type = %T, want ed25519.PublicKey", csr.PublicKey)
+		t.Fatalf("CSR public key type = %T, want mldsa.PublicKey", csr.PublicKey)
 	}
+
 	if !csrPublicKey.Equal(key.Public()) {
 		t.Fatal("CSR public key does not match pending private key")
 	}
@@ -89,7 +91,8 @@ func TestCompleteEnrollment(t *testing.T) {
 			t.Fatal("CompleteEnrollment() did not store certificate")
 		}
 		clientCert, err := id.GetClientCertificate(&tls.CertificateRequestInfo{
-			SignatureSchemes: []tls.SignatureScheme{tls.Ed25519},
+			Version:          tls.VersionTLS13,
+			SignatureSchemes: []tls.SignatureScheme{tls.MLDSA44},
 		})
 		if err != nil {
 			t.Fatalf("GetClientCertificate() after enrollment error = %v", err)
@@ -203,16 +206,16 @@ func newTestIdentity(t *testing.T) *Identity {
 	}
 }
 
-func newTestPrivateKey(t *testing.T) ed25519.PrivateKey {
+func newTestPrivateKey(t *testing.T) *mldsa.PrivateKey {
 	t.Helper()
-	_, key, err := ed25519.GenerateKey(rand.Reader)
+	key, err := mldsa.GenerateKey(mldsa.MLDSA44())
 	if err != nil {
 		t.Fatalf("GenerateKey() error = %v", err)
 	}
 	return key
 }
 
-func testCertificatePEM(t *testing.T, key ed25519.PrivateKey, notAfter time.Time) ([]byte, PEM) {
+func testCertificatePEM(t *testing.T, key *mldsa.PrivateKey, notAfter time.Time) ([]byte, []byte) {
 	t.Helper()
 	now := time.Now()
 	template := &x509.Certificate{
@@ -228,12 +231,13 @@ func testCertificatePEM(t *testing.T, key ed25519.PrivateKey, notAfter time.Time
 	if err != nil {
 		t.Fatalf("CreateCertificate() error = %v", err)
 	}
-	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+
 	keyPEM, err := keyToPem(key)
 	if err != nil {
 		t.Fatalf("keyToPem() error = %v", err)
 	}
-	return keyPEM, PEM(certPEM)
+
+	return keyPEM, der
 }
 
 func writePendingKey(t *testing.T, id *Identity, keyPEM []byte) {

@@ -1,23 +1,15 @@
 import {
+	BadRequestException,
 	Body,
 	Controller,
 	Headers,
-	Post,
+	Post, Req,
 	UnauthorizedException,
 } from "@nestjs/common";
 import { z } from "zod";
 import { EnrollmentService } from "./enrollment.service.js";
 
-const enrollmentSchema = z.object({
-	csr: z
-		.string()
-		.startsWith("-----BEGIN CERTIFICATE REQUEST-----")
-		.endsWith("-----END CERTIFICATE REQUEST-----"),
-});
-
-type EnrollmentRequest = z.infer<typeof enrollmentSchema>;
-
-@Controller("enrollment")
+@Controller("enroll")
 export class EnrollmentController {
 	constructor(private readonly enrollmentService: EnrollmentService) {}
 
@@ -29,14 +21,19 @@ export class EnrollmentController {
 	@Post()
 	async startEnrollment(
 		@Headers("authorization") authorization: string | undefined,
-		@Body({ schema: enrollmentSchema }) enrollment: EnrollmentRequest,
+		@Req() req: Request,
 	) {
 		const token = authorization?.match(/^Bearer (.+)$/i)?.[1];
 		if (!token) {
 			throw new UnauthorizedException();
 		}
 
-		const cert = await this.enrollmentService.enroll(token, enrollment.csr);
+		if(!Buffer.isBuffer(req.body) || req.body.length === 0) {
+			throw new BadRequestException("Missing CSR body");
+		}
+
+
+		const cert = await this.enrollmentService.enroll(token, req.body);
 
 		return { certificate: cert };
 	}

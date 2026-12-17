@@ -2,7 +2,7 @@ package identity
 
 import (
 	"crypto"
-	"crypto/ed25519"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
@@ -28,10 +28,7 @@ type Identity struct {
 	log          *slog.Logger
 }
 
-// PEM is a strong type used to avoid confusion between formats.
-type PEM []byte
-
-var ErrNotEnrolled = errors.New("The agent is not enrolled")
+var ErrNotEnrolled = errors.New("the agent is not enrolled")
 
 const identityFile string = "identity.pem"
 const pendingKeyFile string = "pending.pem"
@@ -55,10 +52,10 @@ func Load(basePath string) (*Identity, error) {
 
 	certificate, err := tls.LoadX509KeyPair(id.identityPath, id.identityPath)
 	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) { // if the files dont exist, still return id because enrollment depends on it.
+		if errors.Is(err, fs.ErrNotExist) { // if the files don't exist, still return id because enrollment depends on it.
 			return id, ErrNotEnrolled
 		}
-		return nil, fmt.Errorf("Bad data: %w", err)
+		return nil, fmt.Errorf("bad data: %w", err)
 	}
 
 	id.cert.Store(&certificate)
@@ -67,20 +64,20 @@ func Load(basePath string) (*Identity, error) {
 
 // BeginEnrollment starts the enrollment process.
 // It creates a new private key and returns a certificate signing request.
-func (i *Identity) BeginEnrollment() (PEM, error) {
+func (i *Identity) BeginEnrollment() ([]byte, error) {
 	i.log.Info("begin enrollment")
 	if err := os.MkdirAll(filepath.Dir(i.identityPath), 0o700); err != nil {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
 	}
 
-	_, key, err := ed25519.GenerateKey(nil)
+	key, err := mldsa.GenerateKey(mldsa.MLDSA44())
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate key: %w", err)
 	}
 
 	csrDER, err := x509.CreateCertificateRequest(rand.Reader, &x509.CertificateRequest{}, key)
 	if err != nil {
-		return nil, fmt.Errorf("Failed to create CSR: %w", err)
+		return nil, fmt.Errorf("failed to create CSR: %w", err)
 	}
 
 	keyPEM, err := keyToPem(key)
@@ -92,29 +89,24 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 		return nil, fmt.Errorf("file write failed: %w", err)
 	}
 
-	csrPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE REQUEST", Bytes: csrDER})
-	if csrPEM == nil {
-		return nil, fmt.Errorf("encoding failed")
-	}
-
-	return PEM(csrPEM), nil
+	return csrDER, nil
 }
 
-// CompleteEnrollment needs the signed certificate in PEM format and saves it to disk.
+// CompleteEnrollment needs the signed certificate in DER format and saves it to disk.
 // It internally also validates if it matches the pending key.
-func (i *Identity) CompleteEnrollment(certPem PEM) error {
+func (i *Identity) CompleteEnrollment(certDER []byte) error {
 	keyPEM, err := os.ReadFile(i.pending())
 	if err != nil {
 		return fmt.Errorf("could not read file with pending key: %w", err)
 	}
 
-	if err := i.saveBundle(keyPEM, []byte(certPem)); err != nil {
+	if err := i.saveBundle(keyPEM, certDER); err != nil {
 		return fmt.Errorf("saving bundle failed: %w", err)
 	}
 
 	// It doesn't really matter if os.Remove fails
 	// since the pending file is in a root owned directory with 0o600 permissions.
-	// Handle error anyways so linter doesn't complain.
+	// Handle error anyway so linter doesn't complain.
 	if err := os.Remove(i.pending()); err != nil {
 		i.log.Info("error removing the pending file after successful enrollment.", "error", err)
 	}
@@ -124,10 +116,15 @@ func (i *Identity) CompleteEnrollment(certPem PEM) error {
 }
 
 // saveBundle validates a key and certificate pair and saves them to disk.
-func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
+func (i *Identity) saveBundle(keyPem []byte, certDer []byte) error {
+	certPem := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDer})
+	if certPem == nil {
+		return errors.New("failed to encode certificate")
+	}
+
 	certificate, err := tls.X509KeyPair(certPem, keyPem)
 	if err != nil {
-		return fmt.Errorf("Pending key does not match: %w", err)
+		return fmt.Errorf("pending key does not match: %w", err)
 	}
 
 	if err := validateLeaf(certificate.Leaf, time.Now()); err != nil {
@@ -152,7 +149,7 @@ func keyToPem(key crypto.PrivateKey) ([]byte, error) {
 
 	keyPem := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
 	if keyPem == nil {
-		return nil, errors.New("encoding failed.") // this shouldn't happen but the check is cheap.
+		return nil, errors.New("encoding failed") // this shouldn't happen but the check is cheap.
 	}
 
 	return keyPem, nil

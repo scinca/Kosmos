@@ -13,8 +13,9 @@ func (i *Identity) NeedsRenewal() bool {
 }
 
 // Renew needs the fresh cert in pem format to persist it.
+// The cert needs to be in DER format.
 // It internally validates it and writes to disk
-func (i *Identity) Renew(certPem PEM) error {
+func (i *Identity) Renew(certDer []byte) error {
 	i.log.Info("starting certificate renewal")
 
 	cert := i.cert.Load()
@@ -26,7 +27,7 @@ func (i *Identity) Renew(certPem PEM) error {
 	if err != nil {
 		return err
 	}
-	if err := i.saveBundle(keyPem, []byte(certPem)); err != nil {
+	if err := i.saveBundle(keyPem, certDer); err != nil {
 		i.log.Error("saving bundle failed", "error", err)
 		return err
 	}
