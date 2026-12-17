@@ -16,7 +16,7 @@ import (
 var enrollmentToken = flag.String("token", "", "A token it will only be used for enrollment")
 var ErrEnrollmentImpossible = errors.New("enrollment impossible")
 
-// application is the central struct that contains all the "fields" that need to persist throughout the applications lifetime
+// Application is the central struct that contains all the "fields" that need to persist throughout the applications lifetime
 type Application struct {
 	log *slog.Logger
 	cl  *transport.ApiClient
@@ -38,7 +38,7 @@ func New(ctx context.Context, dir string) (*Application, error) {
 	return app, nil
 }
 
-// run is the main application loop
+// Run is the main application loop
 func (a *Application) Run(ctx context.Context) {
 	ticker := time.NewTicker(5 * time.Second)
 	for {
@@ -69,13 +69,13 @@ func (a *Application) loadIdentity(ctx context.Context, d string) error {
 		return ErrEnrollmentImpossible
 	}
 
-	csrPEM, err := a.id.BeginEnrollment()
+	csrDer, err := a.id.BeginEnrollment()
 	if err != nil {
 		a.log.Error("begin enrollment failed", "error", err)
 		return err
 	}
 
-	data, err := transport.SendCSR(ctx, csrPEM, *enrollmentToken)
+	data, err := transport.SendCSR(ctx, csrDer, *enrollmentToken)
 	if err != nil {
 		a.log.Error("sending csr failed", "message", err)
 		return err

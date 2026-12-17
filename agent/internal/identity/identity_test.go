@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-// TestLoadEmptyDir should return an needs renewal error.
+// TestLoadEmptyDir should return a needs renewal error.
 func TestLoadEmptyDir(t *testing.T) {
 	_, err := Load(t.TempDir())
 
@@ -212,7 +212,7 @@ func newTestPrivateKey(t *testing.T) ed25519.PrivateKey {
 	return key
 }
 
-func testCertificatePEM(t *testing.T, key ed25519.PrivateKey, notAfter time.Time) ([]byte, PEM) {
+func testCertificatePEM(t *testing.T, key ed25519.PrivateKey, notAfter time.Time) ([]byte, []byte) {
 	t.Helper()
 	now := time.Now()
 	template := &x509.Certificate{
@@ -228,12 +228,13 @@ func testCertificatePEM(t *testing.T, key ed25519.PrivateKey, notAfter time.Time
 	if err != nil {
 		t.Fatalf("CreateCertificate() error = %v", err)
 	}
-	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+
 	keyPEM, err := keyToPem(key)
 	if err != nil {
 		t.Fatalf("keyToPem() error = %v", err)
 	}
-	return keyPEM, PEM(certPEM)
+
+	return keyPEM, der
 }
 
 func writePendingKey(t *testing.T, id *Identity, keyPEM []byte) {

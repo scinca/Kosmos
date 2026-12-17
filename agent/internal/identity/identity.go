@@ -67,7 +67,7 @@ func Load(basePath string) (*Identity, error) {
 
 // BeginEnrollment starts the enrollment process.
 // It creates a new private key and returns a certificate signing request.
-func (i *Identity) BeginEnrollment() (PEM, error) {
+func (i *Identity) BeginEnrollment() ([]byte, error) {
 	i.log.Info("begin enrollment")
 	if err := os.MkdirAll(filepath.Dir(i.identityPath), 0o700); err != nil {
 		return nil, fmt.Errorf("error creating base directory: %w", err)
@@ -92,23 +92,18 @@ func (i *Identity) BeginEnrollment() (PEM, error) {
 		return nil, fmt.Errorf("file write failed: %w", err)
 	}
 
-	csrPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE REQUEST", Bytes: csrDER})
-	if csrPEM == nil {
-		return nil, fmt.Errorf("encoding failed")
-	}
-
-	return csrPEM, nil
+	return csrDER, nil
 }
 
-// CompleteEnrollment needs the signed certificate in PEM format and saves it to disk.
+// CompleteEnrollment needs the signed certificate in DER format and saves it to disk.
 // It internally also validates if it matches the pending key.
-func (i *Identity) CompleteEnrollment(certPem PEM) error {
+func (i *Identity) CompleteEnrollment(certDER []byte) error {
 	keyPEM, err := os.ReadFile(i.pending())
 	if err != nil {
 		return fmt.Errorf("could not read file with pending key: %w", err)
 	}
 
-	if err := i.saveBundle(keyPEM, certPem); err != nil {
+	if err := i.saveBundle(keyPEM, certDER); err != nil {
 		return fmt.Errorf("saving bundle failed: %w", err)
 	}
 
@@ -124,7 +119,12 @@ func (i *Identity) CompleteEnrollment(certPem PEM) error {
 }
 
 // saveBundle validates a key and certificate pair and saves them to disk.
-func (i *Identity) saveBundle(keyPem []byte, certPem []byte) error {
+func (i *Identity) saveBundle(keyPem []byte, certDer []byte) error {
+	certPem := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDer})
+	if certPem == nil {
+		return errors.New("failed to encode certificate")
+	}
+
 	certificate, err := tls.X509KeyPair(certPem, keyPem)
 	if err != nil {
 		return fmt.Errorf("pending key does not match: %w", err)
