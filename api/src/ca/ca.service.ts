@@ -42,8 +42,8 @@ export class CaService {
 		return this.ca;
 	}
 
-	private parseCsr(csrDer: Buffer): x509.Pkcs10CertificateRequest{
-		return new x509.Pkcs10CertificateRequest(new Uint8Array(csrDer).buffer)
+	private parseCsr(csrDer: Buffer): x509.Pkcs10CertificateRequest {
+		return new x509.Pkcs10CertificateRequest(new Uint8Array(csrDer).buffer);
 	}
 
 	async isValidCsr(csrDer: Buffer): Promise<boolean> {

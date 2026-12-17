@@ -1,12 +1,11 @@
 import {
 	BadRequestException,
-	Body,
 	Controller,
 	Headers,
-	Post, Req,
+	Post,
+	Req,
 	UnauthorizedException,
 } from "@nestjs/common";
-import { z } from "zod";
 import { EnrollmentService } from "./enrollment.service.js";
 
 @Controller("enroll")
@@ -28,10 +27,9 @@ export class EnrollmentController {
 			throw new UnauthorizedException();
 		}
 
-		if(!Buffer.isBuffer(req.body) || req.body.length === 0) {
+		if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
 			throw new BadRequestException("Missing CSR body");
 		}
-
 
 		const cert = await this.enrollmentService.enroll(token, req.body);
 
