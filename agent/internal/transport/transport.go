@@ -18,7 +18,7 @@ type ApiClient struct {
 func New(id *identity.Identity, baseUrl string) *ApiClient {
 	tr := &http.Transport{
 		TLSClientConfig: &tls.Config{
-			MinVersion:           tls.VersionTLS12,
+			MinVersion:           tls.VersionTLS13,
 			GetClientCertificate: id.GetClientCertificate,
 		},
 		ForceAttemptHTTP2:   true,

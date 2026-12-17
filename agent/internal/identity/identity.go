@@ -28,9 +28,6 @@ type Identity struct {
 	log          *slog.Logger
 }
 
-// PEM is a strong type used to avoid confusion between formats.
-type PEM []byte
-
 var ErrNotEnrolled = errors.New("the agent is not enrolled")
 
 const identityFile string = "identity.pem"
