@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// used by transport
+// GetClientCertificate is used by transport
 func (i *Identity) GetClientCertificate(ri *tls.CertificateRequestInfo) (*tls.Certificate, error) {
 	cert := i.cert.Load()
 	if cert == nil {
