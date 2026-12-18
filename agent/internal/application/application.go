@@ -60,7 +60,7 @@ func (a *Application) loadIdentity(ctx context.Context, d string) error {
 	}
 
 	if !errors.Is(err, identity.ErrNotEnrolled) {
-		a.log.Error("an error occured while loading", "error", err)
+		a.log.Error("an error occurred while loading", "error", err)
 		return err
 	}
 
