@@ -2,18 +2,12 @@ package policies
 
 import (
 	"context"
-	"encoding/json/jsontext"
-	"errors"
-	"fmt"
 	"log/slog"
 	"sync"
 	"time"
-	"uuid"
 
 	"github.com/scinca/Kosmos/internal/logger"
 )
-
-var ErrNoHandler error = errors.New("no handler found")
 
 type Orchestrator struct {
 	handlers map[PolicyKind]Handler
@@ -43,57 +37,36 @@ func NewOrchestrator(hs ...Handler) *Orchestrator {
 }
 
 func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) []ExecutionResult {
+	if len(envelopes) == 0 {
+		o.log.Info("no envelopes to apply")
+		return nil
+	}
+
 	results := make([]ExecutionResult, len(envelopes))
 
 	var wg sync.WaitGroup
 	for idx, e := range envelopes {
 		handler, ok := o.handlers[e.Kind]
 		if !ok {
-			results[idx] = ExecutionResult{
-				PolicyID:       e.ID,
-				Applied:        false,
-				Error:          ErrNoHandler,
-				AdditionalInfo: fmt.Sprintf("No handler found for kind: %s", string(e.Kind)),
-			}
+			results[idx] = HandlerNotFound(&e)
 			continue
+		}
+
+		timeOut := 60 * time.Second
+		if handler.Blocking() {
+			timeOut = 5 * time.Minute
 		}
 
 		if handler.Blocking() {
 			wg.Go(func() {
-				tctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+				tctx, cancel := context.WithTimeout(ctx, timeOut)
 				defer cancel()
-
+				o.log.Info("applying policy", "policy", e)
 				results[idx] = handler.Apply(tctx, e)
 			})
-			continue
-		} else {
-			results[idx] = handler.Apply(ctx, e)
 		}
 
 	}
 
 	return results
-}
-
-type ExecutionResult struct {
-	PolicyID       uuid.UUID
-	Applied        bool
-	Error          error
-	AdditionalInfo string
-}
-
-type PolicyKind string
-
-const (
-	PackagePolicy        PolicyKind = "Package"
-	AuthenticationPolicy PolicyKind = "Authentication"
-	NetworkPolicy        PolicyKind = "Network"
-)
-
-// Envelope is what the server sends as JSON
-type Envelope struct {
-	ID      uuid.UUID      `json:"id"`
-	Kind    PolicyKind     `json:"kind"`
-	Version int            `json:"version"` // perhaps replace with eg etag or similar
-	Spec    jsontext.Value `json:"spec"`
 }

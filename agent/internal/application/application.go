@@ -9,6 +9,7 @@ import (
 
 	"github.com/scinca/Kosmos/internal/identity"
 	"github.com/scinca/Kosmos/internal/logger"
+	"github.com/scinca/Kosmos/internal/policies"
 	"github.com/scinca/Kosmos/internal/transport"
 	"github.com/scinca/Kosmos/internal/version"
 )
@@ -21,11 +22,13 @@ type Application struct {
 	log *slog.Logger
 	cl  *transport.ApiClient
 	id  *identity.Identity
+	or  *policies.Orchestrator
 }
 
 func New(ctx context.Context, dir string) (*Application, error) {
 	app := &Application{
 		log: logger.NewModuleLogger("application"),
+		or:  policies.NewOrchestrator(nil, nil, nil),
 	}
 	app.log.Info("starting", "version", version.Version)
 
@@ -48,6 +51,9 @@ func (a *Application) Run(ctx context.Context) {
 			return
 		case <-ticker.C:
 			a.log.Info("running cycle")
+			// GET new policies.
+			results := a.or.ApplyPolicies(ctx, nil) // envelopes
+			a.log.Info("results of applied policies", results)
 		}
 	}
 }
