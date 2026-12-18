@@ -8,11 +8,11 @@ import (
 	"time"
 
 	"github.com/godbus/dbus/v5"
-	"github.com/scinca/Kosmos/internal/identity"
-	"github.com/scinca/Kosmos/internal/logger"
-	"github.com/scinca/Kosmos/internal/policies"
-	"github.com/scinca/Kosmos/internal/transport"
-	"github.com/scinca/Kosmos/internal/version"
+	"github.com/scinca/Kosmos/agent/internal/identity"
+	"github.com/scinca/Kosmos/agent/internal/logger"
+	"github.com/scinca/Kosmos/agent/internal/policies"
+	"github.com/scinca/Kosmos/agent/internal/transport"
+	"github.com/scinca/Kosmos/agent/internal/version"
 )
 
 var enrollmentToken = flag.String("token", "", "A token it will only be used for enrollment")

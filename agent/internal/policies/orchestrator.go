@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/scinca/Kosmos/internal/logger"
+	"github.com/scinca/Kosmos/agent/internal/logger"
 )
 
 type Orchestrator struct {

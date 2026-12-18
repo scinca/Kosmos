@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/scinca/Kosmos/internal/identity"
+	"github.com/scinca/Kosmos/agent/internal/identity"
 )
 
 const defaultTimeout = 10 * time.Second

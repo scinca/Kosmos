@@ -1,4 +1,4 @@
-module github.com/scinca/Kosmos
+module github.com/scinca/Kosmos/agent
 
 go 1.27.4
 
