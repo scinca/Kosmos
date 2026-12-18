@@ -2,9 +2,11 @@ package policies
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"sync"
 	"time"
+	"uuid"
 
 	"github.com/scinca/Kosmos/agent/internal/logger"
 )
@@ -18,6 +20,12 @@ type Handler interface {
 	Kind() PolicyKind
 	Blocking() bool // indicates that a policy handler can block for a significant amount of time (e.g. multiple gigabytes of package updates)
 	Apply(context.Context, Envelope) ExecutionResult
+}
+
+type ExecutionResult struct {
+	PolicyID       uuid.UUID
+	Applied        bool
+	AdditionalInfo string
 }
 
 func NewOrchestrator(hs ...Handler) *Orchestrator {
@@ -49,7 +57,11 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 	for idx, e := range envelopes {
 		handler, ok := o.handlers[e.Kind]
 		if !ok {
-			results[idx] = HandlerNotFound(&e)
+			results[idx] = ExecutionResult{
+				PolicyID:       e.ID,
+				Applied:        false,
+				AdditionalInfo: fmt.Sprintf("no handler was found for kind: %s", string(e.Kind)),
+			}
 			continue
 		}
 
@@ -58,16 +70,24 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 			timeOut = 5 * time.Minute
 		}
 
-		if handler.Blocking() {
-			wg.Go(func() {
-				tctx, cancel := context.WithTimeout(ctx, timeOut)
-				defer cancel()
-				o.log.Info("applying policy", "policy", e)
-				results[idx] = handler.Apply(tctx, e)
-			})
-		}
+		wg.Go(func() {
+			defer func() {
+				if r := recover(); r != nil {
+					o.log.Error("policy handler panicked", "policy", e.ID, "panic", r)
+					results[idx] = ExecutionResult{
+						PolicyID:       e.ID,
+						Applied:        false,
+						AdditionalInfo: fmt.Sprintf("handler panicked: %v", r),
+					}
+				}
+			}()
 
+			tctx, cancel := context.WithTimeout(ctx, timeOut)
+			defer cancel()
+			o.log.Info("applying policy", "policy", e)
+			results[idx] = handler.Apply(tctx, e)
+		})
 	}
-
+	wg.Wait()
 	return results
 }
