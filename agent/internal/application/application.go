@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/godbus/dbus/v5"
 	"github.com/scinca/Kosmos/internal/identity"
 	"github.com/scinca/Kosmos/internal/logger"
 	"github.com/scinca/Kosmos/internal/policies"
@@ -23,6 +24,7 @@ type Application struct {
 	cl  *transport.ApiClient
 	id  *identity.Identity
 	or  *policies.Orchestrator
+	bus *dbus.Conn
 }
 
 func New(ctx context.Context, dir string) (*Application, error) {
@@ -42,13 +44,21 @@ func New(ctx context.Context, dir string) (*Application, error) {
 }
 
 // Run is the main application loop
-func (a *Application) Run(ctx context.Context) {
+func (a *Application) Run(ctx context.Context) int {
+	conn, err := dbus.ConnectSessionBus() // System Bus
+	if err != nil {
+		a.log.Error("failed to connect to session bus", "error", err)
+		return 1
+	}
+	a.bus = conn
+	defer conn.Close()
+
 	ticker := time.NewTicker(5 * time.Second)
 	for {
 		select {
 		case <-ctx.Done():
 			a.log.Info("shutting down")
-			return
+			return 1
 		case <-ticker.C:
 			a.log.Info("running cycle")
 			// GET new policies.

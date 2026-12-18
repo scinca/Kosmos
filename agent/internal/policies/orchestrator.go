@@ -26,7 +26,6 @@ func NewOrchestrator(hs ...Handler) *Orchestrator {
 		if h == nil {
 			continue
 		}
-
 		m[h.Kind()] = h
 	}
 
@@ -36,6 +35,8 @@ func NewOrchestrator(hs ...Handler) *Orchestrator {
 	}
 }
 
+// ApplyPolicies applies all policies from the server.
+// It internally uses a timeout.
 func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) []ExecutionResult {
 	if len(envelopes) == 0 {
 		o.log.Info("no envelopes to apply")

@@ -14,6 +14,10 @@ import (
 )
 
 func main() {
+	os.Exit(run())
+}
+
+func run() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	logger.Setup()
@@ -22,7 +26,7 @@ func main() {
 
 	if version.Version != "dev" && os.Geteuid() != 0 {
 		slog.Default().Error("agent must run as root")
-		os.Exit(1)
+		return 1
 	}
 
 	dir := os.TempDir()
@@ -32,5 +36,5 @@ func main() {
 		os.Exit(1)
 	}
 
-	app.Run(ctx)
+	return app.Run(ctx)
 }
