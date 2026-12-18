@@ -63,7 +63,7 @@ func (a *Application) Run(ctx context.Context) int {
 			a.log.Info("running cycle")
 			// GET new policies.
 			results := a.or.ApplyPolicies(ctx, nil) // envelopes
-			a.log.Info("results of applied policies", results)
+			a.log.Info("results of applied policies", "results", results)
 		}
 	}
 }
