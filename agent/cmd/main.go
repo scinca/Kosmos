@@ -36,5 +36,5 @@ func run() int {
 		os.Exit(1)
 	}
 
-	return app.Run(ctx)
+	return app.Start(ctx)
 }

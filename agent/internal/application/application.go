@@ -43,8 +43,8 @@ func New(ctx context.Context, dir string) (*Application, error) {
 	return app, nil
 }
 
-// Run is the main application loop
-func (a *Application) Run(ctx context.Context) int {
+// Start runs the application loop.
+func (a *Application) Start(ctx context.Context) int {
 	conn, err := dbus.ConnectSessionBus() // System Bus
 	if err != nil {
 		a.log.Error("failed to connect to session bus", "error", err)
@@ -53,19 +53,26 @@ func (a *Application) Run(ctx context.Context) int {
 	a.bus = conn
 	defer conn.Close()
 
+	a.runCycle(ctx)
+
 	ticker := time.NewTicker(5 * time.Second)
+	defer ticker.Stop()
 	for {
 		select {
 		case <-ctx.Done():
 			a.log.Info("shutting down")
 			return 1
 		case <-ticker.C:
-			a.log.Info("running cycle")
-			// GET new policies.
-			results := a.or.ApplyPolicies(ctx, nil) // envelopes
-			a.log.Info("results of applied policies", "results", results)
+			a.runCycle(ctx)
 		}
 	}
+}
+
+func (a *Application) runCycle(ctx context.Context) {
+	a.log.Info("running cycle")
+	// GET new policies.
+	results := a.or.ApplyPolicies(ctx, nil) // envelopes
+	a.log.Info("results of applied policies", "results", results)
 }
 
 func (a *Application) loadIdentity(ctx context.Context, d string) error {
