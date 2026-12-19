@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/scinca/Kosmos/agent/internal/logger"
+	"github.com/scinca/Kosmos/agent/internal/shared/logger"
 )
 
 func TestEnrollment_WithoutToken(t *testing.T) {
