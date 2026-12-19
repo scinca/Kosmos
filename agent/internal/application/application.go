@@ -44,14 +44,20 @@ func New(ctx context.Context, dir string) (*Application, error) {
 }
 
 // Start runs the application loop.
+// Start is the last function called in main and nothing is after it so its return value is os.Exit(int)
 func (a *Application) Start(ctx context.Context) int {
 	conn, err := dbus.ConnectSessionBus() // System Bus
 	if err != nil {
 		a.log.Error("failed to connect to session bus", "error", err)
 		return 1
 	}
+
 	a.bus = conn
-	defer conn.Close()
+	defer func() {
+		if errC := a.bus.Close(); errC != nil {
+			a.log.Error("failed to close bus", "error", err)
+		}
+	}()
 
 	a.runCycle(ctx)
 
@@ -98,7 +104,7 @@ func (a *Application) loadIdentity(ctx context.Context, d string) error {
 		return err
 	}
 
-	data, err := transport.SendCSR(ctx, csrDer, *enrollmentToken)
+	data, err := a.cl.SendCSR(ctx, csrDer, *enrollmentToken)
 	if err != nil {
 		a.log.Error("sending csr failed", "message", err)
 		return err

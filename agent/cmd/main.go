@@ -14,19 +14,17 @@ import (
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	flag.Parse()
-
-	rc := run(ctx)
-	os.Exit(rc)
+	os.Exit(run())
 }
 
-func run(ctx context.Context) int {
+func run() int {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	logger.Setup()
 
-	if cantRun() {
+	if cannotRun() {
 		slog.Default().Error("agent must run as root")
 		return 1
 	}
@@ -35,13 +33,13 @@ func run(ctx context.Context) int {
 	app, err := application.New(ctx, dir)
 	if err != nil {
 		slog.Default().Error("setup failed", "error", err)
-		os.Exit(1)
+		return 1
 	}
 
 	return app.Start(ctx)
 }
 
-func cantRun() bool {
+func cannotRun() bool {
 	//goland:noinspection GoBoolExpressions
 	return version.Version != "dev" && os.Geteuid() != 0
 }
