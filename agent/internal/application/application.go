@@ -43,12 +43,11 @@ func New(ctx context.Context, dir string) (*Application, error) {
 }
 
 // Start runs the application loop.
-// Start is the last function called in main and nothing is after it so its return value is os.Exit(int)
-func (a *Application) Start(ctx context.Context) int {
+func (a *Application) Start(ctx context.Context) error {
 	conn, err := dbus.ConnectSessionBus() // System Bus
 	if err != nil {
 		a.log.Error("failed to connect to session bus", "error", err)
-		return 1
+		return err
 	}
 
 	a.bus = conn
@@ -65,8 +64,8 @@ func (a *Application) Start(ctx context.Context) int {
 	for {
 		select {
 		case <-ctx.Done():
-			a.log.Info("shutting down")
-			return 1
+			a.log.Info("shutdown")
+			return nil
 		case <-ticker.C:
 			a.runCycle(ctx)
 		}

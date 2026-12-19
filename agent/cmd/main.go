@@ -36,7 +36,10 @@ func run() int {
 		return 1
 	}
 
-	return app.Start(ctx)
+	if err := app.Start(ctx); err != nil {
+		return 1
+	}
+	return 0
 }
 
 func cannotRun() bool {
