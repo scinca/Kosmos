@@ -64,7 +64,7 @@ Pick one style per app and bind its pipe globally in `main.ts`. If the app alrea
 
 ```typescript
 // main.ts
-app.useGlobalPipes(new StandardSchemaValidationPipe()); // from '@nestjs/common'
+app.useGlobalPipes(new StandardSchemaValidationPipe()); // from '@nestjs/shared'
 
 // notes.schemas.ts
 export const createNoteSchema = z.object({ title: z.string().trim().min(1).max(200) });

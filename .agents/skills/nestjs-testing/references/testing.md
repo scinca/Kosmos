@@ -72,7 +72,7 @@ await expect(moduleRef.get(NotesService).create("x")).rejects.toMatchObject({
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { INestApplication } from "@nestjs/common";
+import type { INestApplication } from "@nestjs/shared";
 import { Test } from "@nestjs/testing";
 import {
 	AuthenticationContext,

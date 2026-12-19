@@ -9,8 +9,8 @@ import (
 
 	"github.com/godbus/dbus/v5"
 	"github.com/scinca/Kosmos/agent/internal/identity"
-	"github.com/scinca/Kosmos/agent/internal/logger"
 	"github.com/scinca/Kosmos/agent/internal/policies"
+	"github.com/scinca/Kosmos/agent/internal/shared/logger"
 	"github.com/scinca/Kosmos/agent/internal/transport"
 	"github.com/scinca/Kosmos/agent/internal/version"
 )

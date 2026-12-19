@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/scinca/Kosmos/agent/internal/logger"
+	"github.com/scinca/Kosmos/agent/internal/shared/logger"
 )
 
 type Orchestrator struct {
