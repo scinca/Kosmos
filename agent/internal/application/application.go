@@ -36,7 +36,6 @@ func New(ctx context.Context, dir string) (*Application, error) {
 
 	if err := app.loadIdentity(ctx, dir); err != nil {
 		return app, err
-
 	}
 
 	app.cl = transport.New(app.id, "http://localhost:3000")
@@ -104,7 +103,7 @@ func (a *Application) loadIdentity(ctx context.Context, d string) error {
 		return err
 	}
 
-	data, err := a.cl.SendCSR(ctx, csrDer, *enrollmentToken)
+	data, err := transport.SendCSR(ctx, "localhost:3000", csrDer, *enrollmentToken)
 	if err != nil {
 		a.log.Error("sending csr failed", "message", err)
 		return err

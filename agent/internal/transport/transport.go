@@ -12,6 +12,8 @@ import (
 
 const defaultTimeout = 10 * time.Second
 
+var transportLogger = logger.NewModuleLogger("transport")
+
 type ApiClient struct {
 	baseUrl string
 	client  *http.Client
@@ -34,7 +36,7 @@ func New(id *identity.Identity, baseUrl string) *ApiClient {
 			Transport: tr,
 			Timeout:   defaultTimeout,
 		},
-		log: logger.NewModuleLogger("transport"),
+		log: transportLogger,
 	}
 
 }

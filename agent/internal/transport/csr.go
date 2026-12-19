@@ -9,8 +9,8 @@ import (
 	"net/url"
 )
 
-func (cl *ApiClient) SendCSR(ctx context.Context, csr []byte, token string) ([]byte, error) {
-	requestUrl, err := url.JoinPath(cl.baseUrl, "/api/v1/devices/enroll")
+func SendCSR(ctx context.Context, baseUrl string, csr []byte, token string) ([]byte, error) {
+	requestUrl, err := url.JoinPath(baseUrl, "/api/v1/devices/enroll")
 	if err != nil {
 		return nil, fmt.Errorf("bad url")
 	}
@@ -35,7 +35,7 @@ func (cl *ApiClient) SendCSR(ctx context.Context, csr []byte, token string) ([]b
 
 	defer func() {
 		if err := res.Body.Close(); err != nil {
-			cl.log.Error("failed to close response body")
+			transportLogger.Error("failed to close response body")
 		}
 	}()
 
