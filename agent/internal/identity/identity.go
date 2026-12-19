@@ -108,7 +108,7 @@ func (i *Identity) CompleteEnrollment(certDER []byte) error {
 	// since the pending file is in a root owned directory with 0o600 permissions.
 	// Handle error anyway so linter doesn't complain.
 	if err := os.Remove(i.pending()); err != nil {
-		i.log.Info("error removing the pending file after successful enrollment.", "error", err)
+		i.log.Warn("error removing the pending file after successful enrollment.", "error", err)
 	}
 
 	i.log.Info("enrollment complete")
