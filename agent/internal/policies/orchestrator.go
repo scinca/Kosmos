@@ -4,11 +4,11 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"sync"
 	"time"
 	"uuid"
 
 	"github.com/scinca/Kosmos/agent/internal/shared/logger"
+	"golang.org/x/sync/errgroup"
 )
 
 type Orchestrator struct {
@@ -52,8 +52,8 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 	}
 
 	results := make([]ExecutionResult, len(envelopes))
-
-	var wg sync.WaitGroup
+	var g errgroup.Group
+	g.SetLimit(8)
 	for idx, e := range envelopes {
 		handler, ok := o.handlers[e.Kind]
 		if !ok {
@@ -70,7 +70,7 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 			timeOut = 5 * time.Minute
 		}
 
-		wg.Go(func() {
+		g.Go(func() error {
 			defer func() {
 				if r := recover(); r != nil {
 					o.log.Error("policy handler panicked", "policy", e.ID, "panic", r)
@@ -86,8 +86,9 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 			defer cancel()
 			o.log.Info("applying policy", "policy", e)
 			results[idx] = handler.Apply(tctx, e)
+			return nil
 		})
 	}
-	wg.Wait()
+	_ = g.Wait() // errors are in the ExecutionResult
 	return results
 }
