@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"runtime/debug"
 	"time"
 	"uuid"
 
@@ -52,9 +53,14 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 	}
 
 	results := make([]ExecutionResult, len(envelopes))
-	var g errgroup.Group
+	g, groupContext := errgroup.WithContext(ctx)
+
 	g.SetLimit(8)
 	for idx, e := range envelopes {
+		if err := groupContext.Err(); err != nil {
+			break
+		}
+
 		handler, ok := o.handlers[e.Kind]
 		if !ok {
 			results[idx] = ExecutionResult{
@@ -73,7 +79,7 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 		g.Go(func() error {
 			defer func() {
 				if r := recover(); r != nil {
-					o.log.Error("policy handler panicked", "policy", e.ID, "panic", r)
+					o.log.Error("policy handler panicked", "policy", e.ID, "panic", r, "stack", string(debug.Stack()))
 					results[idx] = ExecutionResult{
 						PolicyID:       e.ID,
 						Applied:        false,
@@ -82,10 +88,10 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 				}
 			}()
 
-			tctx, cancel := context.WithTimeout(ctx, timeOut)
+			handlerContext, cancel := context.WithTimeout(groupContext, timeOut)
 			defer cancel()
 			o.log.Info("applying policy", "policy", e)
-			results[idx] = handler.Apply(tctx, e)
+			results[idx] = handler.Apply(handlerContext, e)
 			return nil
 		})
 	}
