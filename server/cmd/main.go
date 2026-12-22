@@ -8,6 +8,7 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
+	"github.com/scinca/Kosmos/server/internal/certificate"
 )
 
 func main() {
@@ -18,6 +19,7 @@ func main() {
 	e.Use(middleware.RequestLogger())
 	e.Use(middleware.Recover())
 	e.Use(middleware.RequestID())
+	certificate.RegisterEndpoints(e)
 
 	sc := echo.StartConfig{Address: "127.0.0.1:8080"}
 
