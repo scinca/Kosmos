@@ -8,7 +8,7 @@ Kosmos is a monorepo containing both a frontend, a backend and an device agent.
 
 - `agent/` – Go application that runs on an end device
 - `frontend/` – React frontend.
-- `api/` – Backend application (NestJS).
+- `api/` – Go Echo Backend
 - `pnpm-workspace.yaml` – pnpm workspace configuration.
 - `.agents/skills/` – Shared agent skills.
 

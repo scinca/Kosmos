@@ -1,1 +1,0 @@
-ALTER TABLE "enrollment_tokens" ADD COLUMN "expiresAt" timestamp with time zone;
