@@ -7,6 +7,7 @@ import {
 	UnauthorizedException,
 } from "@nestjs/common";
 import { EnrollmentService } from "./enrollment.service.js";
+import { randomUUIDv7 } from "node:crypto";
 
 @Controller("enroll")
 export class EnrollmentController {
@@ -14,7 +15,7 @@ export class EnrollmentController {
 
 	@Post("tokens")
 	issueEnrollmentToken() {
-		return this.enrollmentService.issueToken();
+		return this.enrollmentService.issueToken(randomUUIDv7());
 	}
 
 	@Post()

@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID, UUID } from "node:crypto";
 import type { Database } from "@db/database.js";
 import { devices, enrollmentTokens } from "@db/schema.js";
 import {
@@ -9,29 +9,23 @@ import {
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { eq } from "drizzle-orm";
 import { CaService } from "../ca/ca.service.js";
+import { ConfigService } from "@nestjs/config";
+import { Environment } from "../config/configuration.js";
 
 @Injectable()
 export class EnrollmentService {
 	constructor(
 		@InjectDrizzle() private readonly db: Database,
-		private readonly caService: CaService,
+    private readonly caService: CaService,
+		private readonly config: ConfigService<Environment, true>,
 	) {}
 
-	async issueToken(): Promise<{ deviceId: string; token: string }> {
-		const deviceId = randomUUID();
+	async issueToken(deviceId: UUID): Promise<string> {
 		const token = randomBytes(32).toString("base64url");
 		const tokenHash = createHash("sha256").update(token).digest("hex");
 
-		await this.db.transaction(async (tx) => {
-			await tx.insert(devices).values({ id: deviceId, name: deviceId });
-			await tx.insert(enrollmentTokens).values({
-				id: randomUUID(),
-				tokenHash,
-				deviceId,
-			});
-		});
 
-		return { deviceId, token };
+		return token;
 	}
 
 	async enroll(token: string, csr: Buffer): Promise<Buffer> {
