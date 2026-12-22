@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/scinca/Kosmos/agent/internal/shared/logger"
+	"github.com/scinca/Kosmos/agent/internal/logger"
 	"golang.org/x/sync/errgroup"
 )
 

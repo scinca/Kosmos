@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/scinca/Kosmos/agent/internal/identity"
-	"github.com/scinca/Kosmos/agent/internal/shared/logger"
+	"github.com/scinca/Kosmos/agent/internal/logger"
 )
 
 const defaultTimeout = 10 * time.Second

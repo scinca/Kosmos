@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"github.com/google/renameio/v2"
-	"github.com/scinca/Kosmos/agent/internal/shared/logger"
+	"github.com/scinca/Kosmos/agent/internal/logger"
 )
 
 // Identity is the central struct that holds the certificate and its filepath

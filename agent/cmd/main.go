@@ -9,7 +9,7 @@ import (
 	"syscall"
 
 	"github.com/scinca/Kosmos/agent/internal/application"
-	"github.com/scinca/Kosmos/agent/internal/shared/logger"
+	"github.com/scinca/Kosmos/agent/internal/logger"
 	"github.com/scinca/Kosmos/agent/internal/version"
 )
 
