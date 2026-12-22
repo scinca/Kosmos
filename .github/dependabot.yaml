@@ -15,12 +15,11 @@ updates:
           - "*"
 
   - package-ecosystem: gomod
-    directory: "/agent"
+    directory: "/"
     schedule:
-      interval: weekly
+      interval: daily
     labels:
       - dependencies
-      - daemon
     commit-message:
       prefix: "Dependencies"
     groups:
