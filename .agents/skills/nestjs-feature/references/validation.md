@@ -13,7 +13,7 @@ Each pipe ignores the other's parameters, so both can be bound at once while an 
 
 ```typescript
 // main.ts
-import { StandardSchemaValidationPipe } from "@nestjs/common";
+import { StandardSchemaValidationPipe } from "@nestjs/shared";
 app.useGlobalPipes(new StandardSchemaValidationPipe());
 ```
 
@@ -48,7 +48,7 @@ import {
 	Patch,
 	Post,
 	Query,
-} from "@nestjs/common";
+} from "@nestjs/shared";
 import { z } from "zod";
 
 const id = z.coerce.number().int().positive();

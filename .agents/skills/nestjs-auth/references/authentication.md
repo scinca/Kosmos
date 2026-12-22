@@ -188,7 +188,7 @@ export class AppModule {}
 
 ```typescript
 // jwt-auth.provider.ts
-import { Injectable, type ExecutionContext } from "@nestjs/common";
+import { Injectable, type ExecutionContext } from "@nestjs/shared";
 import { JwtService } from "@nestjs/jwt";
 import {
 	AuthenticationError,

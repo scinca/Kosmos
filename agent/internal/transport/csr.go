@@ -9,8 +9,8 @@ import (
 	"net/url"
 )
 
-func SendCSR(ctx context.Context, csr []byte, token string) ([]byte, error) {
-	requestUrl, err := url.JoinPath("http://localhost:3000", "/api/v1/devices/enroll")
+func SendCSR(ctx context.Context, baseUrl string, csr []byte, token string) ([]byte, error) {
+	requestUrl, err := url.JoinPath(baseUrl, "/api/v1/devices/enroll")
 	if err != nil {
 		return nil, fmt.Errorf("bad url")
 	}
@@ -33,7 +33,11 @@ func SendCSR(ctx context.Context, csr []byte, token string) ([]byte, error) {
 		return nil, fmt.Errorf("http request failed: %w", err)
 	}
 
-	defer res.Body.Close()
+	defer func() {
+		if err := res.Body.Close(); err != nil {
+			transportLogger.Error("failed to close response body")
+		}
+	}()
 
 	limited := io.LimitReader(res.Body, 64<<10)
 

@@ -18,7 +18,7 @@ import (
 	"time"
 
 	"github.com/google/renameio/v2"
-	"github.com/scinca/Kosmos/internal/logger"
+	"github.com/scinca/Kosmos/agent/internal/shared/logger"
 )
 
 // Identity is the central struct that holds the certificate and its filepath
@@ -108,7 +108,7 @@ func (i *Identity) CompleteEnrollment(certDER []byte) error {
 	// since the pending file is in a root owned directory with 0o600 permissions.
 	// Handle error anyway so linter doesn't complain.
 	if err := os.Remove(i.pending()); err != nil {
-		i.log.Info("error removing the pending file after successful enrollment.", "error", err)
+		i.log.Warn("error removing the pending file after successful enrollment.", "error", err)
 	}
 
 	i.log.Info("enrollment complete")

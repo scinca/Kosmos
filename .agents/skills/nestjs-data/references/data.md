@@ -105,7 +105,7 @@ import {
 	ConflictException,
 	Injectable,
 	NotFoundException,
-} from "@nestjs/common";
+} from "@nestjs/shared";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import { and, asc, eq, gt } from "drizzle-orm";
 import type { Database } from "../db/database.js";

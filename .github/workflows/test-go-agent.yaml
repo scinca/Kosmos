@@ -15,7 +15,6 @@ on:
 permissions:
   contents: read
 
-# Maybe I should setup a linter or similar later?
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -26,9 +25,11 @@ jobs:
           go-version-file: agent/go.mod
           cache-dependency-path: agent/go.sum
 
-      - name: Go vet
-        run: go vet ./...
-        working-directory: agent
+      - name: Golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          working-directory: agent
+
       - name: Run Go tests
         run: go test -race ./...
         working-directory: agent

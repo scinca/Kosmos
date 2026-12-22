@@ -25,7 +25,7 @@ Throw the built-in exceptions (`BadRequestException`, `UnauthorizedException`, `
 When the API contract fixes a different error body, map every `HttpException` in one global filter. Validation pipes and guards (including `@nestjs/authentication`'s and `@nestjs/throttler`'s) throw `HttpException`s, so they're covered:
 
 ```typescript
-// src/common/http-error.filter.ts
+// src/shared/http-error.filter.ts
 import {
 	ArgumentsHost,
 	Catch,
@@ -33,7 +33,7 @@ import {
 	HttpException,
 	HttpStatus,
 	Logger,
-} from "@nestjs/common";
+} from "@nestjs/shared";
 import type { Response } from "express";
 
 @Catch()
@@ -169,7 +169,7 @@ findOne(@Param('id') raw: string) {
 ## Server-Sent Events
 
 ```typescript
-import { Controller, MessageEvent, Sse } from "@nestjs/common";
+import { Controller, MessageEvent, Sse } from "@nestjs/shared";
 import { CurrentUser } from "@nestjs/authentication";
 import { Observable, finalize, map } from "rxjs";
 

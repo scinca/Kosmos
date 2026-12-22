@@ -7,7 +7,7 @@ Docs: https://docs.nestjs.com/application/configuration.md, https://docs.nestjs.
 ## main.ts
 
 ```typescript
-import { ConsoleLogger } from "@nestjs/common";
+import { ConsoleLogger } from "@nestjs/shared";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module.js";
@@ -75,7 +75,7 @@ Checked with `enabled: false`: the app starts, logs `Observe is disabled (enable
 ## Root module
 
 ```typescript
-import { Module } from '@nestjs/common';
+import { Module } from '@nestjs/shared';
 import { ConfigModule } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { TerminusModule } from '@nestjs/terminus';
@@ -107,7 +107,7 @@ Module options (`forRoot({...})`) are evaluated when the file is imported. To re
 
 ```typescript
 // rate-limit.module.ts
-import { Module } from "@nestjs/common";
+import { Module } from "@nestjs/shared";
 import { APP_GUARD } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 
@@ -137,7 +137,7 @@ Checked: with a limit of 3, user A's 4th request is a 429 with `Retry-After: 60`
 ## Health and readiness
 
 ```typescript
-import { Controller, Get, Injectable } from "@nestjs/common";
+import { Controller, Get, Injectable } from "@nestjs/shared";
 import { InjectDrizzle } from "@nestjs/drizzle";
 import {
 	HealthCheck,
