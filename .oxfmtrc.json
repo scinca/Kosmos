@@ -12,7 +12,6 @@
 	"bracketSameLine": false,
 	"bracketSpacing": true,
 	"ignorePatterns": [
-		"api/drizzle",
 		"frontend/dist",
 		"frontend/.tanstack",
 		"frontend/src/routeTree.gen.ts"

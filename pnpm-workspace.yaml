@@ -13,15 +13,11 @@ minimumReleaseAgeExclude:
   - "@tanstack/router-plugin@1.170.1"
   - vite@8.4.4
 permissions:
-  "@scarf/scarf":
-    build: false
   "@tanstack/react-router":
     skills: true
   "@tanstack/react-table":
     skills: [getting-started, table-state]
   "@tanstack/router-plugin":
-    skills: true
-  drizzle-kit:
     skills: true
 skills:
   dirs:
