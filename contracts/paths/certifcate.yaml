@@ -1,0 +1,39 @@
+enroll:
+  post:
+    summary: Expects a CSR and Bearer Token and returns a signed certificate
+    security:
+      - bearerAuth: [ ]
+    requestBody:
+      required: true
+      content:
+        application/pkcs10:
+          schema:
+            type: string
+            format: binary
+    responses:
+      "200":
+        description: The signed certificate (DER-encoded)
+        content:
+          application/pkix-cert:
+            schema:
+              type: string
+              format: binary
+      "400":
+        description: Invalid or malformed CSR
+      "401":
+        description: Missing bearer token
+refresh:
+  post:
+    summary: Sliding Window renewal
+    security:
+      - mtls: [ ]
+    responses:
+      "200":
+        description: A fresh certificate
+        content:
+          application/pkix-cert:
+            schema:
+              type: string
+              format: binary
+      "401":
+        description: Unauthorized
