@@ -25,9 +25,9 @@ enroll:
       "401":
         description: Missing bearer token
 refresh:
-  operationId: refreshCertificate
-  tags: [certificates]
   post:
+    operationId: refreshCertificate
+    tags: [ certificates ]
     summary: Sliding Window renewal
     security:
       - mtls: [ ]
