@@ -1,5 +1,7 @@
 enroll:
   post:
+    operationId: enrollCertificate
+    tags: [certificates]
     summary: Expects a CSR and Bearer Token and returns a signed certificate
     security:
       - bearerAuth: [ ]
@@ -23,6 +25,8 @@ enroll:
       "401":
         description: Missing bearer token
 refresh:
+  operationId: refreshCertificate
+  tags: [certificates]
   post:
     summary: Sliding Window renewal
     security:

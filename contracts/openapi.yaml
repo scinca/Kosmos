@@ -11,7 +11,9 @@ paths:
 
   /certificate/refresh:
     $ref: './paths/certifcate.yaml#/refresh'
-
+tags:
+  - name: certificates
+    description: Certificate enrollment and renewal
 components:
   securitySchemes:
     bearerAuth:
