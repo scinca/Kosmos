@@ -108,7 +108,7 @@ func (a *Application) loadIdentity(ctx context.Context, d string) error {
 		return err
 	}
 
-	data, err := transport.SendCSR(ctx, "localhost:3000", csrDer, *enrollmentToken)
+	data, err := transport.SendCSR(ctx, "http://localhost:3000/api/v1", csrDer, *enrollmentToken)
 	if err != nil {
 		a.log.Error("sending csr failed", "message", err)
 		return err

@@ -6,29 +6,28 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/url"
 )
 
-func SendCSR(ctx context.Context, baseUrl string, csr []byte, token string) ([]byte, error) {
-	requestUrl, err := url.JoinPath(baseUrl, "/api/v1/devices/enroll")
-	if err != nil {
-		return nil, fmt.Errorf("bad url")
-	}
-
+func SendCSR(ctx context.Context, baseURL string, csr []byte, token string) ([]byte, error) {
 	requestCtx, cancel := context.WithTimeout(ctx, defaultTimeout)
 	defer cancel()
 
-	req, err := http.NewRequestWithContext(requestCtx, http.MethodPost, requestUrl, bytes.NewReader(csr))
+	httpClient := &http.Client{Timeout: defaultTimeout}
+	client, err := NewClient(baseURL, WithHTTPClient(httpClient))
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request object: %w", err)
+		return nil, fmt.Errorf("failed to create enrollment client: %w", err)
 	}
 
-	req.Header.Set("Authorization", "Bearer "+token)
-	req.Header.Set("Content-Type", "application/pkcs10")
-	req.Header.Set("Accept", "application/pkix-cert")
-
-	client := &http.Client{Timeout: defaultTimeout}
-	res, err := client.Do(req)
+	res, err := client.EnrollCertificateWithBody(
+		requestCtx,
+		"application/pkcs10",
+		bytes.NewReader(csr),
+		func(_ context.Context, req *http.Request) error {
+			req.Header.Set("Authorization", "Bearer "+token)
+			req.Header.Set("Accept", "application/pkix-cert")
+			return nil
+		},
+	)
 	if err != nil {
 		return nil, fmt.Errorf("http request failed: %w", err)
 	}
@@ -42,12 +41,15 @@ func SendCSR(ctx context.Context, baseUrl string, csr []byte, token string) ([]b
 	limited := io.LimitReader(res.Body, 64<<10)
 
 	if res.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("enrollment failed status code: %s: ", res.Status)
+		return nil, fmt.Errorf("enrollment failed with status %s", res.Status)
 	}
 
 	certDER, err := io.ReadAll(limited)
-	if err != nil || certDER == nil || len(certDER) == 0 {
+	if err != nil {
 		return nil, fmt.Errorf("failed to read enrollment certificate: %w", err)
+	}
+	if len(certDER) == 0 {
+		return nil, fmt.Errorf("enrollment response contained an empty certificate")
 	}
 
 	return certDER, nil
