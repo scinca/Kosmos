@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log/slog"
 	"time"
 
@@ -38,7 +39,12 @@ func New(ctx context.Context, dir string) (*Application, error) {
 		return app, err
 	}
 
-	app.cl = transport.New(app.id, "http://localhost:3000")
+	cl, err := transport.New(app.id, "http://localhost:3000")
+	if err != nil {
+		return nil, fmt.Errorf("failed to create application: %w", err)
+	}
+
+	app.cl = cl
 	return app, nil
 }
 

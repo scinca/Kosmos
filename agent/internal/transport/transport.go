@@ -2,6 +2,7 @@ package transport
 
 import (
 	"crypto/tls"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
@@ -15,12 +16,11 @@ const defaultTimeout = 10 * time.Second
 var transportLogger = logger.NewModuleLogger("transport")
 
 type ApiClient struct {
-	baseUrl string
-	client  *http.Client
-	log     *slog.Logger
+	client *ClientWithResponses
+	log    *slog.Logger
 }
 
-func New(id *identity.Identity, baseUrl string) *ApiClient {
+func New(id *identity.Identity, baseUrl string) (*ApiClient, error) {
 	tr := &http.Transport{
 		TLSClientConfig: &tls.Config{
 			MinVersion:           tls.VersionTLS13,
@@ -30,13 +30,18 @@ func New(id *identity.Identity, baseUrl string) *ApiClient {
 		TLSHandshakeTimeout: defaultTimeout,
 	}
 
-	return &ApiClient{
-		baseUrl: baseUrl,
-		client: &http.Client{
-			Transport: tr,
-			Timeout:   defaultTimeout,
-		},
-		log: transportLogger,
+	client := &http.Client{
+		Transport: tr,
+		Timeout:   defaultTimeout,
 	}
 
+	generatedClient, err := NewClientWithResponses(baseUrl, WithHTTPClient(client))
+	if err != nil {
+		return nil, fmt.Errorf("error creating client: %w", err)
+	}
+
+	return &ApiClient{
+		client: generatedClient,
+		log:    transportLogger,
+	}, nil
 }
