@@ -1,0 +1,12 @@
+create:
+
+getAll:
+
+getById:
+
+update:
+
+delete:
+  delete:
+    operationId: removeDevice
+    security:
