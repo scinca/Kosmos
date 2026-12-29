@@ -8,3 +8,9 @@ output-options:
   skip-prune: true
   include-tags:
     - agent
+  type-mapping:
+    string:
+      formats:
+        uuid:
+          type: uuid.UUID
+          import: uuid

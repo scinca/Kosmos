@@ -1,34 +1,42 @@
 components:
   schemas:
-    Envelope:
+    EnvelopeHead:
       type: object
-      required: [ id, kind, version, spec ]
+      required: [id, version]
       properties:
         id:
           type: string
           format: uuid
-        kind:
-          $ref: "#/components/schemas/PolicyKind"
         version:
           type: integer
-        spec:
-          description: The specific payload Shape depends on client.
-          x-go-type: jsontext.Value
-          x-go-type-import:
-            path: encoding/json/jsontext
-
+    Envelope:
+      oneOf:
+        - $ref: "#/components/schemas/PackagePolicy"
+        - $ref: "#/components/schemas/NetworkPolicy"
+      discriminator:
+        propertyName: kind
+        mapping:
+          Package: "#/components/schemas/PackagePolicy"
+          Network: "#/components/schemas/NetworkPolicy"
     PolicyKind:
       type: string
       enum: [Package, Network]
 
-    PackagePolicy:
-      type: object
-      required: [identifier, state]
-      properties:
-        identifier:
-          type: string
-        state:
-          type: string
-          enum: [present, absent, blocked]
-        source:
-          type: string # e.g. Flatpak (Flathub), Flatpak (private repo), system, other
+    PackagePolicy: # PackageEnvelope
+      allOf:
+        - $ref: "#/components/schemas/EnvelopeHead"
+        - type: object
+          required: [identifier, state]
+          properties:
+          identifier:
+            type: string
+          state:
+            type: string
+            enum: [present, absent, blocked]
+          source:
+            type: string # e.g. Flatpak (Flathub), Flatpak (private repo), system, other
+
+    NetworkPolicy:
+      allOf:
+        - $ref: "#/components/schemas/EnvelopeHead"
+        - type: object
