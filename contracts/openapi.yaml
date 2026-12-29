@@ -62,7 +62,6 @@ paths:
           description: Not Found or insufficient permissions
         # TODO: 200
 
-
 components:
   securitySchemes:
     bearerAuth:
@@ -74,7 +73,34 @@ components:
       type: apiKey
       in: cookie
       name: kosmos-session
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
   schemas:
+    ProblemDetails:
+      type: object
+      properties:
+        type: # type (from rfc)
+          type: string
+          format: uri-reference
+          default: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+          minimum: 100
+          maximum: 599
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+      additionalProperties: true
+
     Base64UUID:
       type: string
       description: a base64url encoded uuid
