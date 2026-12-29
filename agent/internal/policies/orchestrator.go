@@ -58,7 +58,7 @@ func (o *Orchestrator) ApplyPolicies(ctx context.Context, envelopes []Envelope) 
 	g.SetLimit(8)
 	for idx, e := range envelopes {
 		if err := groupContext.Err(); err != nil {
-			break
+			break // TODO: check what happens if there is some cancellation and the resulting slots need to be filled with eg: "not attempted"
 		}
 
 		handler, ok := o.handlers[e.Kind]
