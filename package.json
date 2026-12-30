@@ -11,7 +11,7 @@
 		"fix": "oxlint . --fix && oxfmt ."
 	},
 	"devDependencies": {
-		"oxfmt": "^0.83.0",
+		"oxfmt": "^0.84.0",
 		"oxlint": "^1.98.0"
 	},
 	"packageManager": "pnpm@12.29.0"
